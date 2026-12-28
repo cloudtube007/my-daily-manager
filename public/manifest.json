@@ -1,0 +1,19 @@
+{
+  "name": "My Daily Manager",
+  "short_name": "Daily Manager",
+  "description": "Personal offline & online organizer for savings, tasks, notes, wages, reminders, and custom tables.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f7fb",
+  "theme_color": "#172d48",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

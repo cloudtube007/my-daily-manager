@@ -1,0 +1,1741 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172d48">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
+<title>My Daily Manager</title>
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--blue:#2563eb;--green:#15803d;--amber:#b45309;--soft:#eff6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#172d48;color:white;padding:16px max(18px,calc((100% - 1150px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:22px;margin:0}
+header p{margin:2px 0 0;color:#cbd5e1;font-size:13px}
+.header-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wrap{max-width:1150px;margin:auto;padding:18px}
+.tabs{display:flex;gap:8px;overflow:auto;padding:3px 0 13px;-webkit-overflow-scrolling:touch}
+button,.tab{border:0;border-radius:10px;padding:10px 13px;background:#e8eef7;color:#23324a;font-weight:600;cursor:pointer;white-space:nowrap;font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button.primary,.tab.active{background:var(--blue);color:white}
+button.danger{background:#fee2e2;color:#991b1b}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+button.header-btn{background:#2563eb;color:#fff;padding:8px 12px;font-size:13px}
+button.header-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);padding:8px 12px;font-size:13px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:10px 0;box-shadow:0 2px 8px #0f172a08}
+h2{font-size:21px;margin:2px 0 12px}
+h3{font-size:16px;margin:4px 0 10px}
+.muted,small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.stat{background:#f8fafc;border:1px solid var(--line);padding:15px;border-radius:13px}
+.stat strong{display:block;font-size:24px;margin:3px 0}
+.green{color:var(--green)}
+form .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:4px}
+input,textarea,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;background:white;color:var(--ink);font:inherit}
+textarea{min-height:85px;resize:vertical}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:12px}
+table{border-collapse:collapse;width:100%;min-width:650px;background:white}
+th,td{border:1px solid #d6dfd2;padding:9px 10px;text-align:left;vertical-align:top}
+th{background:#dcefd5;color:#36543a}
+.savings{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.num{padding:7px 2px;background:#f1f5f9;border:1px solid var(--line);border-radius:7px;font-size:12px;user-select:none;-webkit-user-select:none;transition:background-color .1s ease,border-color .1s ease,color .1s ease}
+.num.done{background:#dcfce7;color:#166534;text-decoration:line-through;border-color:#86efac}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.item .grow{flex:1;min-width:0}
+.item.done .grow{text-decoration:line-through;color:var(--muted)}
+.note{white-space:pre-wrap;margin:6px 0 0}
+.hidden{display:none!important}
+.badge{font-size:11px;font-weight:700;border-radius:20px;padding:5px 10px;background:#dcfce7;color:#166534;display:inline-flex;align-items:center;gap:5px}
+.badge.offline{background:#fef3c7;color:#92400e}
+.badge.guest{background:#e2e8f0;color:#334155}
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{background:#fff;border-radius:16px;max-width:420px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(15,23,42,.25)}
+.modal h3{margin:0 0 6px;font-size:18px}
+.modal .err{color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;padding:8px 10px;border-radius:8px;font-size:13px;margin:10px 0}
+.modal .divider{text-align:center;color:var(--muted);font-size:12px;margin:12px 0;position:relative}
+.modal .divider::before,.modal .divider::after{content:'';position:absolute;top:50%;width:40%;height:1px;background:var(--line)}
+.modal .divider::before{left:0}.modal .divider::after{right:0}
+.auth-tabs{display:flex;gap:6px;background:#f1f5f9;padding:4px;border-radius:10px;margin:10px 0 12px}
+.auth-tab{flex:1;padding:8px 10px;font-size:13px;background:transparent;color:var(--muted);border-radius:8px;font-weight:600;border:0;cursor:pointer}
+.auth-tab.active{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.modal{max-height:92vh;overflow-y:auto}
+.modal .ok{color:#166534;background:#f0fdf4;border:1px solid #bbf7d0;padding:8px 10px;border-radius:8px;font-size:13px;margin:10px 0}
+.phone-row{display:grid;grid-template-columns:108px 1fr;gap:8px}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:58px}
+.pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:var(--blue);font-size:12px;font-weight:700;padding:4px 6px;cursor:pointer}
+.hint{font-size:11.5px;color:var(--muted);margin:6px 0 0;line-height:1.35}
+.profile-head{display:flex;align-items:center;gap:14px;padding:12px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;margin:10px 0 14px}
+.avatar{width:76px;height:76px;border-radius:50%;background:#172d48;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;overflow:hidden;flex-shrink:0;border:2px solid #cbd5e1}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.profile-meta{flex:1;min-width:0}
+.profile-meta .acct-id{font-size:13px;font-weight:700;color:var(--ink);word-break:break-word;margin-bottom:4px}
+.acct-pill{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;background:#dbeafe;color:#1e40af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.03em}
+.avatar-actions{display:flex;gap:6px;flex-wrap:wrap}
+.avatar-actions button{padding:5px 9px;font-size:12px;border-radius:7px}
+.header-btn.with-avatar{display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 6px}
+.hdr-avatar{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;overflow:hidden;flex-shrink:0}
+.hdr-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.modal .divider::before,.modal .divider::after{width:28%}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#166534;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:0 10px 26px rgba(15,23,42,.28);z-index:80;opacity:0;pointer-events:none;transition:opacity .2s ease;white-space:nowrap}
+.toast.show{opacity:1}
+th.action-col,td.action-cell{width:1%;white-space:nowrap}
+td.action-cell{vertical-align:middle}
+.row-actions{display:flex;gap:8px;align-items:center;white-space:nowrap}
+.row-actions button{padding:7px 14px;font-size:13.5px;font-weight:600;border-radius:10px;line-height:1.2}
+button.edit-btn{background:#dbeafe;color:#1e40af}
+button.edit-btn:hover{background:#bfdbfe}
+button.danger:hover{background:#fecaca}
+.table-modal{max-width:480px}
+.col-list{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
+.col-row{display:flex;align-items:center;gap:6px}
+.col-row input{flex:1;min-width:0;padding:8px 10px}
+.col-row button.icon-btn{padding:7px 9px;font-size:13px;border-radius:8px;flex-shrink:0;line-height:1.1}
+.col-row button.icon-btn:disabled{opacity:.4;cursor:not-allowed}
+footer{padding:18px;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:600px){.wrap{padding:12px}.savings{grid-template-columns:repeat(7,minmax(0,1fr))}header{padding:15px}.panel{padding:13px}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🐷 My Daily Manager</h1>
+    <p id="headerSub">Personal offline &amp; cloud organizer</p>
+  </div>
+  <div class="header-controls">
+    <span class="badge guest" id="syncBadge">GUEST · DEVICE ONLY</span>
+    <button class="header-ghost hidden" id="installBtn">Install App</button>
+    <button class="header-btn" id="authBtn">Sign In / Login</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="tabs" id="tabs"></nav>
+  <section id="app"></section>
+  <footer id="footerNote">Works offline on Android &amp; Web. Sign in anytime to sync across your devices.</footer>
+</main>
+
+<!-- Sign In / Account Modal -->
+<div class="modal-backdrop hidden" id="authModal">
+  <div class="modal">
+    <h3 id="authModalTitle">Sign In / Login</h3>
+    <p class="muted" id="authModalSub" style="margin:0 0 10px;font-size:13px">
+      Use the app offline without an account, or sign in with Google, Mobile Number, or Email to sync across Android and Web.
+    </p>
+    <div id="authError" class="err hidden"></div>
+    <div id="authOk" class="ok hidden"></div>
+
+    <div id="signedOutView">
+      <button type="button" class="primary" id="googleSignInBtn" style="width:100%">Continue with Google</button>
+      <div class="divider">or mobile / email</div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-auth-tab="mobile">Mobile Number</button>
+        <button type="button" class="auth-tab" data-auth-tab="email">Email</button>
+      </div>
+
+      <!-- Mobile Number + Own Password -->
+      <form id="mobileAuthForm">
+        <div style="margin-bottom:8px">
+          <label>Mobile Number</label>
+          <div class="phone-row">
+            <select name="countryCode" aria-label="Country code">
+              <option value="+91" selected>+91 IN</option>
+              <option value="+1">+1 US/CA</option>
+              <option value="+44">+44 UK</option>
+              <option value="+971">+971 UAE</option>
+              <option value="+65">+65 SG</option>
+              <option value="+61">+61 AU</option>
+            </select>
+            <input name="mobile" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="10-digit mobile number">
+          </div>
+        </div>
+        <div style="margin-bottom:6px">
+          <label>Password</label>
+          <div class="pw-wrap">
+            <input name="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Create or enter password (6+ chars)">
+            <button type="button" class="pw-toggle" data-toggle-pw>Show</button>
+          </div>
+        </div>
+        <p class="hint">No email or Google account needed. No SMS OTP is sent — please remember your password (automatic SMS reset is not available).</p>
+        <div class="actions">
+          <button type="submit" class="primary" data-mobile-mode="signin" style="flex:1">Sign In</button>
+          <button type="submit" class="ghost" data-mobile-mode="signup" style="flex:1">Create Account</button>
+        </div>
+      </form>
+
+      <!-- Email + Password -->
+      <form id="emailAuthForm" class="hidden">
+        <div style="margin-bottom:8px">
+          <label>Email</label>
+          <input name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+        </div>
+        <div style="margin-bottom:10px">
+          <label>Password</label>
+          <div class="pw-wrap">
+            <input name="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Minimum 6 characters">
+            <button type="button" class="pw-toggle" data-toggle-pw>Show</button>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="submit" class="primary" data-mode="signin" style="flex:1">Sign In</button>
+          <button type="submit" class="ghost" data-mode="signup" style="flex:1">Create Account</button>
+        </div>
+      </form>
+
+      <div class="actions" style="margin-top:12px">
+        <button type="button" class="ghost" id="closeAuthModal" style="width:100%">Continue Offline (Guest)</button>
+      </div>
+    </div>
+
+    <div id="signedInView" class="hidden">
+      <div class="profile-head">
+        <div class="avatar" id="profileAvatarPreview">U</div>
+        <div class="profile-meta">
+          <span class="acct-pill" id="accountMethodBadge">ACCOUNT</span>
+          <div class="acct-id" id="userEmailLabel"></div>
+          <div class="avatar-actions">
+            <button type="button" class="ghost" id="pickPhotoBtn">Upload Photo</button>
+            <button type="button" class="danger hidden" id="removePhotoBtn">Remove</button>
+            <input type="file" id="profilePhotoInput" accept="image/*" class="hidden">
+          </div>
+          <p class="hint" style="margin-top:4px">Auto-resized for offline &amp; cloud sync.</p>
+        </div>
+      </div>
+
+      <form id="profileForm">
+        <div style="margin-bottom:10px">
+          <label>Full Name</label>
+          <input name="name" type="text" maxlength="60" placeholder="Enter your full name">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+          <div>
+            <label>Date of Birth <span id="ageHint" style="font-weight:400"></span></label>
+            <input name="dob" type="date">
+          </div>
+          <div>
+            <label>Gender</label>
+            <select name="gender">
+              <option value="">Select gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="submit" class="primary" style="width:100%">Save Profile</button>
+        </div>
+      </form>
+
+      <div class="actions" style="margin-top:12px">
+        <button type="button" class="danger" id="signOutBtn" style="flex:1">Sign Out</button>
+        <button type="button" class="ghost" id="closeAuthModal2" style="flex:1">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Table Structure Modal (Custom & Monthly Tables) -->
+<div class="modal-backdrop hidden" id="tableEditModal">
+  <div class="modal table-modal">
+    <h3 id="tableEditTitle">Edit Table</h3>
+    <p class="muted" style="margin:0 0 10px;font-size:13px">
+      Rename the table, add/remove columns, or reorder columns. Existing row values stay aligned with their columns.
+    </p>
+    <div id="tableEditError" class="err hidden"></div>
+    <form id="tableEditForm">
+      <div style="margin-bottom:10px">
+        <label>Table name</label>
+        <input name="name" type="text" maxlength="80" required placeholder="e.g. Monthly Expenses">
+      </div>
+      <div id="tableEditMonthWrap" class="hidden" style="margin-bottom:10px">
+        <label>Month</label>
+        <input name="month" type="month">
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+        <label style="margin:0">Columns</label>
+        <button type="button" class="ghost" id="addEditColBtn" style="padding:5px 10px;font-size:12px">+ Add Column</button>
+      </div>
+      <div id="editColsList" class="col-list"></div>
+      <p class="hint" id="tableEditHint"></p>
+      <div class="actions" style="margin-top:14px">
+        <button type="submit" class="primary" style="flex:1">Save Table</button>
+        <button type="button" class="ghost" id="closeTableEditModal" style="flex:1">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Table Row Modal (Custom & Monthly Tables) -->
+<div class="modal-backdrop hidden" id="rowEditModal">
+  <div class="modal table-modal">
+    <h3 id="rowEditTitle">Edit Row</h3>
+    <p class="muted" id="rowEditSub" style="margin:0 0 10px;font-size:13px"></p>
+    <div id="rowEditError" class="err hidden"></div>
+    <form id="rowEditForm">
+      <div id="rowEditFields" style="display:grid;gap:10px"></div>
+      <div class="actions" style="margin-top:14px">
+        <button type="submit" class="primary" style="flex:1">Save Changes</button>
+        <button type="button" class="ghost" id="closeRowEditModal" style="flex:1">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Wage Record Modal (Daily Wages Table) -->
+<div class="modal-backdrop hidden" id="wageEditModal">
+  <div class="modal table-modal">
+    <h3>Edit Wage Record</h3>
+    <p class="muted" id="wageEditSub" style="margin:0 0 10px;font-size:13px">Update this work session and save.</p>
+    <div id="wageEditError" class="err hidden"></div>
+    <form id="wageEditForm">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+        <div>
+          <label>Date</label>
+          <input name="date" type="date" required>
+        </div>
+        <div>
+          <label>Session</label>
+          <select name="session">
+            <option>Morning</option>
+            <option>Afternoon</option>
+            <option>Evening</option>
+            <option>Night</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-bottom:10px">
+        <label>Work description</label>
+        <input name="work" type="text" required placeholder="Work details">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div>
+          <label>Amount (₹)</label>
+          <input name="amount" type="number" min="0" step="0.01" required>
+        </div>
+        <div>
+          <label>Payment status</label>
+          <select name="status">
+            <option>Received</option>
+            <option>Paid</option>
+            <option>Pending</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions" style="margin-top:14px">
+        <button type="submit" class="primary" style="flex:1">Save Changes</button>
+        <button type="button" class="ghost" id="closeWageEditModal" style="flex:1">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+// =========================================================================
+// 1. FIREBASE CONFIGURATION
+// Replace the placeholder values below with your Firebase Web App config
+// from Firebase Console -> Project Settings -> Your apps -> Web app.
+// Until you add your keys, the app runs 100% offline in Guest Mode.
+// =========================================================================
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDBIsHmxu0azHp0GKwckGnYO84G8u0mkL8",
+  authDomain: "my-daily-manager-5e1c3.firebaseapp.com",
+  projectId: "my-daily-manager-5e1c3",
+  storageBucket: "my-daily-manager-5e1c3.firebasestorage.app",
+  messagingSenderId: "534968498530",
+  appId: "1:534968498530:web:447169f7284e2493f0143b"
+};
+
+const isFirebaseConfigured = !FIREBASE_CONFIG.apiKey.startsWith('PASTE_');
+
+// Firebase SDK imports (loaded from CDN; cached by browser)
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+import {
+  getAuth,
+  onAuthStateChanged,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signOut
+} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import {
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  doc,
+  getDoc,
+  setDoc,
+  onSnapshot
+} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+
+// =========================================================================
+// 2. PWA SERVICE WORKER & INSTALL PROMPT
+// =========================================================================
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+let deferredPrompt = null;
+const installBtn = document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBtn.classList.remove('hidden');
+});
+installBtn.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  installBtn.classList.add('hidden');
+});
+
+// =========================================================================
+// 3. APP STATE & LOCAL STORAGE
+// =========================================================================
+const KEY = 'myDailyManager_v2';
+const LEGACY_KEY = 'myDailyManager_v1';
+const LAST_UID_KEY = 'myDailyManager_lastUid';
+const MOBILE_DOMAIN = 'mobile.mydailymanager.app';
+
+const emptyProfile = () => ({ name: '', dob: '', gender: '', photo: '', mobile: '' });
+
+const defaults = () => ({
+  savings: [],
+  tasks: [],
+  notes: [],
+  wages: [],
+  reminders: [],
+  tables: [],
+  monthlyTables: [],
+  profile: emptyProfile(),
+  updatedAt: 0
+});
+
+function sanitizeProfile(p) {
+  const src = p && typeof p === 'object' ? p : {};
+  return {
+    name: typeof src.name === 'string' ? src.name : '',
+    dob: typeof src.dob === 'string' ? src.dob : '',
+    gender: typeof src.gender === 'string' ? src.gender : '',
+    photo: typeof src.photo === 'string' ? src.photo : '',
+    mobile: typeof src.mobile === 'string' ? src.mobile : ''
+  };
+}
+
+function unwrapTables(arr) {
+  return (Array.isArray(arr) ? arr : []).map((t) => ({
+    ...t,
+    columns: Array.isArray(t?.columns) ? t.columns.map((c) => String(c ?? '')) : [],
+    rows: (Array.isArray(t?.rows) ? t.rows : []).map((r) =>
+      Array.isArray(r)
+        ? r.map((v) => String(v ?? ''))
+        : (r && Array.isArray(r.cells) ? r.cells.map((v) => String(v ?? '')) : [])
+    )
+  }));
+}
+
+function wrapTablesForFirestore(arr) {
+  return unwrapTables(arr).map((t) => ({
+    ...t,
+    rows: t.rows.map((cells) => ({ cells }))
+  }));
+}
+
+function toFirestoreData(src) {
+  return {
+    savings: Array.isArray(src.savings) ? src.savings.map(Number).filter(Number.isFinite) : [],
+    tasks: Array.isArray(src.tasks) ? src.tasks : [],
+    notes: Array.isArray(src.notes) ? src.notes : [],
+    wages: Array.isArray(src.wages) ? src.wages : [],
+    reminders: Array.isArray(src.reminders) ? src.reminders : [],
+    tables: wrapTablesForFirestore(src.tables),
+    monthlyTables: wrapTablesForFirestore(src.monthlyTables),
+    profile: sanitizeProfile(src.profile),
+    updatedAt: Number(src.updatedAt || 0)
+  };
+}
+
+function fromFirestoreData(remote) {
+  const src = remote && typeof remote === 'object' ? remote : {};
+  return {
+    ...defaults(),
+    savings: Array.isArray(src.savings) ? src.savings : [],
+    tasks: Array.isArray(src.tasks) ? src.tasks : [],
+    notes: Array.isArray(src.notes) ? src.notes : [],
+    wages: Array.isArray(src.wages) ? src.wages : [],
+    reminders: Array.isArray(src.reminders) ? src.reminders : [],
+    tables: unwrapTables(src.tables),
+    monthlyTables: unwrapTables(src.monthlyTables),
+    profile: sanitizeProfile(src.profile),
+    updatedAt: Number(src.updatedAt || 0)
+  };
+}
+
+function loadLocalData() {
+  try {
+    const raw = localStorage.getItem(KEY) || localStorage.getItem(LEGACY_KEY);
+    if (!raw) return defaults();
+    const parsed = JSON.parse(raw);
+    return fromFirestoreData(parsed);
+  } catch (e) {
+    return defaults();
+  }
+}
+
+let data = loadLocalData();
+let page = 'Home';
+let currentUser = null;
+let unsubscribeCloud = null;
+let auth = null;
+let db = null;
+let isApplyingRemote = false;
+let firebaseInitError = '';
+let pendingPhoto = null; // null = unchanged, '' = removed, string = new data URL
+let activeAuthTab = 'mobile';
+let justCreatedAccount = false;
+let cloudSyncTimer = null;
+let pendingCloudSyncUid = '';
+let lastHeaderBtnKey = '';
+let tableEditDraft = null; // { kind: 'custom'|'monthly', id, cols: [{ origIndex, label }] }
+let rowEditState = null;   // { kind: 'custom'|'monthly', id, rowIndex }
+let wageEditId = null;     // id of wage session being edited
+
+const $ = (s) => document.querySelector(s);
+const money = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function isMobileSyntheticEmail(email) {
+  return typeof email === 'string' && email.endsWith('@' + MOBILE_DOMAIN) && email.startsWith('m_');
+}
+
+function extractMobileFromEmail(email) {
+  if (!isMobileSyntheticEmail(email)) return '';
+  const digits = email.slice(2, email.indexOf('@'));
+  return digits ? '+' + digits : '';
+}
+
+function normalizeMobile(raw, countryCode) {
+  const trimmed = String(raw || '').trim();
+  const digitsOnly = trimmed.replace(/\D/g, '');
+  const ccDigits = String(countryCode || '+91').replace(/\D/g, '');
+  if (!digitsOnly) return '';
+  let full = '';
+  if (trimmed.startsWith('+')) {
+    full = digitsOnly;
+  } else {
+    const noLeadingZero = (digitsOnly.length === 11 && digitsOnly.startsWith('0')) ? digitsOnly.slice(1) : digitsOnly;
+    if (noLeadingZero.length === 10 && ccDigits) {
+      full = ccDigits + noLeadingZero;
+    } else {
+      full = noLeadingZero;
+    }
+  }
+  if (full.length < 10 || full.length > 15) return '';
+  return full;
+}
+
+function formatMobileDisplay(mob) {
+  const digits = String(mob || '').replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.length === 12 && digits.startsWith('91')) {
+    return '+91 ' + digits.slice(2, 7) + ' ' + digits.slice(7);
+  }
+  return '+' + digits;
+}
+
+function getAccountMeta(user) {
+  if (!user) return { method: 'GUEST', identifier: '', isMobile: false };
+  if (isMobileSyntheticEmail(user.email)) {
+    const formatted = formatMobileDisplay(data.profile?.mobile || extractMobileFromEmail(user.email));
+    return { method: 'MOBILE', identifier: formatted, isMobile: true };
+  }
+  const hasGoogle = Array.isArray(user.providerData) && user.providerData.some((p) => p.providerId === 'google.com');
+  return {
+    method: hasGoogle ? 'GOOGLE' : 'EMAIL',
+    identifier: user.email || user.displayName || 'Signed-in user',
+    isMobile: false
+  };
+}
+
+function getInitials(name, fallback) {
+  const src = String(name || fallback || 'U').trim();
+  const parts = src.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+  const clean = src.replace(/[^a-zA-Z0-9]/g, '');
+  return (clean.slice(0, 2) || 'U').toUpperCase();
+}
+
+function calcAge(dobStr) {
+  if (!dobStr) return '';
+  const d = new Date(dobStr + 'T00:00:00');
+  if (isNaN(d.getTime())) return '';
+  const now = new Date();
+  let age = now.getFullYear() - d.getFullYear();
+  const m = now.getMonth() - d.getMonth();
+  if (m < 0 || (m === 0 && now.getDate() < d.getDate())) age--;
+  return (age >= 0 && age < 130) ? `(${age} yrs)` : '';
+}
+
+function getEffectiveAvatarUrl(user, overridePhoto) {
+  if (overridePhoto !== null && overridePhoto !== undefined) {
+    return overridePhoto || '';
+  }
+  if (data.profile && data.profile.photo) return data.profile.photo;
+  if (user && user.photoURL) return user.photoURL;
+  return '';
+}
+
+function fillAvatarEl(el, user, overridePhoto) {
+  const url = getEffectiveAvatarUrl(user, overridePhoto);
+  const meta = getAccountMeta(user);
+  const initials = getInitials(data.profile?.name || user?.displayName, meta.identifier);
+  el.textContent = initials;
+  if (url) {
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = 'Profile photo';
+    img.onerror = () => { el.textContent = initials; };
+    el.innerHTML = '';
+    el.appendChild(img);
+  }
+}
+
+function updateStatusUI() {
+  const badge = $('#syncBadge');
+  const authBtn = $('#authBtn');
+  const online = navigator.onLine;
+
+  if (currentUser) {
+    const labelName = (data.profile?.name || '').trim().split(/\s+/)[0];
+    const avatarUrl = getEffectiveAvatarUrl(currentUser, null);
+    const btnKey = `${currentUser.uid}|${labelName}|${avatarUrl.length}:${avatarUrl.slice(0, 32)}:${avatarUrl.slice(-16)}`;
+    if (btnKey !== lastHeaderBtnKey) {
+      lastHeaderBtnKey = btnKey;
+      authBtn.classList.add('with-avatar');
+      const av = document.createElement('span');
+      av.className = 'hdr-avatar';
+      fillAvatarEl(av, currentUser, null);
+      const lbl = document.createElement('span');
+      lbl.textContent = labelName ? labelName.slice(0, 14) : 'Account';
+      authBtn.innerHTML = '';
+      authBtn.appendChild(av);
+      authBtn.appendChild(lbl);
+    }
+
+    if (online) {
+      badge.className = 'badge';
+      badge.textContent = 'CLOUD SYNC ON';
+    } else {
+      badge.className = 'badge offline';
+      badge.textContent = 'OFFLINE · WILL SYNC';
+    }
+  } else {
+    if (lastHeaderBtnKey !== '__GUEST__') {
+      lastHeaderBtnKey = '__GUEST__';
+      authBtn.classList.remove('with-avatar');
+      authBtn.textContent = 'Sign In / Login';
+    }
+    badge.className = online ? 'badge guest' : 'badge offline';
+    badge.textContent = online ? 'GUEST · DEVICE ONLY' : 'OFFLINE · GUEST MODE';
+  }
+}
+
+window.addEventListener('offline', updateStatusUI);
+
+// =========================================================================
+// 4. FIREBASE INITIALIZATION & REAL-TIME OFFLINE/ONLINE SYNC
+// =========================================================================
+if (isFirebaseConfigured) {
+  try {
+    const app = initializeApp(FIREBASE_CONFIG);
+    auth = getAuth(app);
+    db = initializeFirestore(app, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      pendingPhoto = null;
+      if (unsubscribeCloud) {
+        unsubscribeCloud();
+        unsubscribeCloud = null;
+      }
+
+      if (user) {
+        const uid = user.uid;
+        const prevUid = localStorage.getItem(LAST_UID_KEY) || '';
+        const switchedAccount = Boolean(prevUid && prevUid !== uid);
+        const userDocRef = doc(db, 'users', uid, 'appData', 'manager');
+
+        try {
+          const snap = await getDoc(userDocRef);
+          if (!currentUser || currentUser.uid !== uid) return;
+
+          if (snap.exists()) {
+            const remote = fromFirestoreData(snap.data());
+            // Always load cloud data when switching accounts or when cloud is newer
+            if (prevUid !== uid || (remote.updatedAt || 0) > (data.updatedAt || 0)) {
+              data = remote;
+              localStorage.setItem(KEY, JSON.stringify(data));
+            } else if (prevUid === uid && (data.updatedAt || 0) > (remote.updatedAt || 0)) {
+              // Local device has newer unsynced changes (e.g. closed right after tapping) — push them up
+              pushDataToCloud(uid);
+            }
+          } else {
+            // New cloud account: keep guest data only if no previous signed-in account was stored here
+            if (switchedAccount) {
+              data = defaults();
+            }
+            data.profile = sanitizeProfile(data.profile);
+            if (isMobileSyntheticEmail(user.email) && !data.profile.mobile) {
+              data.profile.mobile = extractMobileFromEmail(user.email);
+            } else if (!data.profile.name && user.displayName) {
+              data.profile.name = user.displayName;
+            }
+            data.updatedAt = Math.max(Date.now(), (data.updatedAt || 0) + 1);
+            localStorage.setItem(KEY, JSON.stringify(data));
+            await setDoc(userDocRef, toFirestoreData(data));
+          }
+        } catch (err) {
+          console.warn('Cloud startup sync notice:', err);
+          // Offline startup: keep cached local state if same account, otherwise wait for sync
+          if (switchedAccount) {
+            data = defaults();
+          }
+        }
+
+        if (!currentUser || currentUser.uid !== uid) return;
+        localStorage.setItem(LAST_UID_KEY, uid);
+
+        // Fill default display info if blank
+        if (isMobileSyntheticEmail(user.email) && !data.profile.mobile) {
+          data.profile = sanitizeProfile({ ...data.profile, mobile: extractMobileFromEmail(user.email) });
+        } else if (!data.profile.name && user.displayName) {
+          data.profile = sanitizeProfile({ ...data.profile, name: user.displayName });
+        }
+
+        // Real-time listener (works offline from cache & syncs when online)
+        unsubscribeCloud = onSnapshot(userDocRef, (snap) => {
+          if (!snap.exists() || !currentUser || currentUser.uid !== uid) return;
+          const remote = fromFirestoreData(snap.data());
+          const remoteTs = remote.updatedAt || 0;
+          const localTs = data.updatedAt || 0;
+          // Skip echoes of our own pending writes and equal/older snapshots to prevent double-render lag
+          if (snap.metadata && snap.metadata.hasPendingWrites && remoteTs <= localTs) return;
+          if (remoteTs <= localTs) return;
+
+          if (cloudSyncTimer) {
+            clearTimeout(cloudSyncTimer);
+            cloudSyncTimer = null;
+            pendingCloudSyncUid = '';
+          }
+          isApplyingRemote = true;
+          data = remote;
+          localStorage.setItem(KEY, JSON.stringify(data));
+          updateStatusUI();
+          if (!$('#authModal').classList.contains('hidden')) {
+            updateAuthModalUI();
+          }
+          if (page === 'Savings' && $('#savingsGrid')) {
+            syncSavingsDOM();
+          } else {
+            render();
+          }
+          isApplyingRemote = false;
+        }, (err) => {
+          console.warn('Cloud listener notice:', err);
+        });
+      } else {
+        if (cloudSyncTimer) {
+          clearTimeout(cloudSyncTimer);
+          cloudSyncTimer = null;
+          pendingCloudSyncUid = '';
+        }
+      }
+
+      updateStatusUI();
+      updateAuthModalUI();
+      if (user && justCreatedAccount) {
+        justCreatedAccount = false;
+        showAuthOk('Account created! Add your Name, DOB, Gender, and Photo below (optional).');
+      }
+      render();
+    });
+  } catch (err) {
+    firebaseInitError = err.message || String(err);
+    console.error('Firebase init failed:', err);
+  }
+}
+
+function pushDataToCloud(uid) {
+  if (!db || !uid || isApplyingRemote) return;
+  try {
+    const userDocRef = doc(db, 'users', uid, 'appData', 'manager');
+    const payload = toFirestoreData(data);
+    setDoc(userDocRef, payload).catch((err) => console.warn('Sync queued/error:', err));
+  } catch (err) {
+    // Never let a cloud serialization error interrupt the local UI
+    console.warn('Cloud write skipped due to error:', err);
+  }
+}
+
+function flushCloudSync() {
+  if (!cloudSyncTimer) return;
+  const uid = pendingCloudSyncUid;
+  clearTimeout(cloudSyncTimer);
+  cloudSyncTimer = null;
+  pendingCloudSyncUid = '';
+  if (uid && currentUser && currentUser.uid === uid) {
+    pushDataToCloud(uid);
+  }
+}
+
+window.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') flushCloudSync();
+});
+window.addEventListener('pagehide', flushCloudSync);
+window.addEventListener('online', () => {
+  updateStatusUI();
+  flushCloudSync();
+});
+
+function save(opts) {
+  const debounceMs = opts && Number(opts.debounceCloud) > 0 ? Number(opts.debounceCloud) : 0;
+  data.updatedAt = Math.max(Date.now(), (data.updatedAt || 0) + 1);
+  try {
+    localStorage.setItem(KEY, JSON.stringify(data));
+  } catch (err) {
+    console.warn('Local storage write error:', err);
+  }
+
+  if (currentUser && db && !isApplyingRemote) {
+    const uid = currentUser.uid;
+    if (debounceMs > 0) {
+      if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+      pendingCloudSyncUid = uid;
+      cloudSyncTimer = setTimeout(() => {
+        cloudSyncTimer = null;
+        if (currentUser && currentUser.uid === uid) {
+          pendingCloudSyncUid = '';
+          pushDataToCloud(uid);
+        }
+      }, debounceMs);
+    } else {
+      if (cloudSyncTimer) {
+        clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = null;
+        pendingCloudSyncUid = '';
+      }
+      pushDataToCloud(uid);
+    }
+  }
+}
+
+// =========================================================================
+// 5. SIGN IN / LOGIN MODAL, MOBILE AUTH & PROFILE EDITOR
+// =========================================================================
+function showAuthError(msg) {
+  const el = $('#authError');
+  const okEl = $('#authOk');
+  okEl.classList.add('hidden');
+  okEl.textContent = '';
+  if (!msg) {
+    el.classList.add('hidden');
+    el.textContent = '';
+  } else {
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
+}
+
+function showAuthOk(msg) {
+  const el = $('#authOk');
+  const errEl = $('#authError');
+  errEl.classList.add('hidden');
+  errEl.textContent = '';
+  if (!msg) {
+    el.classList.add('hidden');
+    el.textContent = '';
+  } else {
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
+}
+
+function friendlyAuthError(err, isMobile) {
+  const code = err?.code || '';
+  if (code === 'auth/email-already-in-use') {
+    return isMobile
+      ? 'This mobile number is already registered. Tap Sign In instead.'
+      : 'This email is already registered. Tap Sign In instead.';
+  }
+  if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+    return isMobile ? 'Incorrect mobile number or password.' : 'Incorrect email or password.';
+  }
+  if (code === 'auth/weak-password') return 'Password must be at least 6 characters.';
+  if (code === 'auth/invalid-email') return isMobile ? 'Please enter a valid mobile number.' : 'Please enter a valid email address.';
+  if (code === 'auth/network-request-failed') return 'No internet connection. Try again when online, or continue offline in Guest Mode.';
+  if (code === 'auth/popup-blocked') return 'Pop-up was blocked by your browser. Allow pop-ups for this site and try again.';
+  if (code === 'auth/popup-closed-by-user') return 'Sign-in pop-up was closed before finishing.';
+  if (code === 'auth/operation-not-allowed') return 'Email/Password sign-in is not enabled in Firebase Console.';
+  return err?.message || 'Authentication failed.';
+}
+
+function setAuthTab(tab) {
+  activeAuthTab = tab;
+  document.querySelectorAll('[data-auth-tab]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.authTab === tab);
+  });
+  $('#mobileAuthForm').classList.toggle('hidden', tab !== 'mobile');
+  $('#emailAuthForm').classList.toggle('hidden', tab !== 'email');
+  showAuthError('');
+}
+
+function updateProfileAgeHint() {
+  const dobInput = $('#profileForm input[name="dob"]');
+  const hint = $('#ageHint');
+  if (dobInput && hint) hint.textContent = calcAge(dobInput.value);
+}
+
+function updateAuthModalUI() {
+  const titleEl = $('#authModalTitle');
+  const subEl = $('#authModalSub');
+  if (currentUser) {
+    titleEl.textContent = 'My Account & Profile';
+    subEl.textContent = 'Your profile and data save offline first and sync automatically when online.';
+    $('#signedOutView').classList.add('hidden');
+    $('#signedInView').classList.remove('hidden');
+
+    const meta = getAccountMeta(currentUser);
+    $('#accountMethodBadge').textContent = meta.method + ' ACCOUNT';
+    $('#userEmailLabel').textContent = meta.identifier;
+
+    const pf = $('#profileForm');
+    if (pf) {
+      pf.elements.name.value = data.profile?.name || '';
+      pf.elements.dob.value = data.profile?.dob || '';
+      pf.elements.dob.max = new Date().toISOString().slice(0, 10);
+      pf.elements.gender.value = data.profile?.gender || '';
+      updateProfileAgeHint();
+    }
+
+    const preview = $('#profileAvatarPreview');
+    if (preview) fillAvatarEl(preview, currentUser, pendingPhoto);
+    const hasCustomPhoto = pendingPhoto !== null ? Boolean(pendingPhoto) : Boolean(data.profile?.photo);
+    $('#removePhotoBtn').classList.toggle('hidden', !hasCustomPhoto);
+  } else {
+    titleEl.textContent = 'Sign In / Login';
+    subEl.textContent = 'Use the app offline without an account, or sign in with Google, Mobile Number, or Email to sync across Android and Web.';
+    $('#signedOutView').classList.remove('hidden');
+    $('#signedInView').classList.add('hidden');
+    setAuthTab(activeAuthTab);
+  }
+}
+
+function openAuthModal(messageOk) {
+  pendingPhoto = null;
+  updateAuthModalUI();
+  if (messageOk) showAuthOk(messageOk);
+  else showAuthError('');
+  $('#authModal').classList.remove('hidden');
+}
+
+function closeAuthModal() {
+  pendingPhoto = null;
+  $('#authModal').classList.add('hidden');
+}
+
+function checkFirebaseReady() {
+  if (!isFirebaseConfigured) {
+    showAuthError('Add your Firebase config keys in index.html first to enable cloud login. You can continue offline in Guest Mode.');
+    return false;
+  }
+  if (!auth) {
+    showAuthError('Firebase failed to initialize: ' + (firebaseInitError || 'check browser console (F12) for details.'));
+    return false;
+  }
+  return true;
+}
+
+function resizeImageToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith('image/')) {
+      reject(new Error('Please choose a valid image file.'));
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const size = 200;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+        // Center-crop square
+        const side = Math.min(img.width, img.height);
+        const sx = (img.width - side) / 2;
+        const sy = (img.height - side) / 2;
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+        let dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+        if (dataUrl.length > 65000) {
+          dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+        }
+        if (dataUrl.length > 65000) {
+          const small = document.createElement('canvas');
+          small.width = 144;
+          small.height = 144;
+          const sctx = small.getContext('2d');
+          sctx.fillStyle = '#ffffff';
+          sctx.fillRect(0, 0, 144, 144);
+          sctx.drawImage(img, sx, sy, side, side, 0, 0, 144, 144);
+          dataUrl = small.toDataURL('image/jpeg', 0.55);
+        }
+        URL.revokeObjectURL(url);
+        resolve(dataUrl);
+      } catch (err) {
+        URL.revokeObjectURL(url);
+        reject(new Error('Could not process that image.'));
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('Could not read that image file.'));
+    };
+    img.src = url;
+  });
+}
+
+$('#authBtn').addEventListener('click', () => openAuthModal());
+$('#closeAuthModal').addEventListener('click', closeAuthModal);
+$('#closeAuthModal2').addEventListener('click', closeAuthModal);
+$('#authModal').addEventListener('click', (e) => {
+  if (e.target.id === 'authModal') closeAuthModal();
+});
+
+document.querySelectorAll('[data-auth-tab]').forEach((btn) => {
+  btn.addEventListener('click', () => setAuthTab(btn.dataset.authTab));
+});
+
+document.querySelectorAll('[data-toggle-pw]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const inp = btn.parentElement.querySelector('input');
+    const showing = inp.type === 'text';
+    inp.type = showing ? 'password' : 'text';
+    btn.textContent = showing ? 'Show' : 'Hide';
+  });
+});
+
+$('#googleSignInBtn').addEventListener('click', async () => {
+  if (!checkFirebaseReady()) return;
+  showAuthError('');
+  try {
+    await signInWithPopup(auth, new GoogleAuthProvider());
+    closeAuthModal();
+  } catch (err) {
+    showAuthError(friendlyAuthError(err, false));
+  }
+});
+
+let mobileSubmitMode = 'signin';
+document.querySelectorAll('#mobileAuthForm button[data-mobile-mode]').forEach((btn) => {
+  btn.addEventListener('click', () => { mobileSubmitMode = btn.dataset.mobileMode; });
+});
+
+$('#mobileAuthForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!checkFirebaseReady()) return;
+  showAuthError('');
+  const fd = new FormData(e.target);
+  const countryCode = fd.get('countryCode');
+  const rawMobile = fd.get('mobile');
+  const password = fd.get('password');
+  const normalized = normalizeMobile(rawMobile, countryCode);
+  if (!normalized) {
+    showAuthError('Enter a valid mobile number (10 to 15 digits).');
+    return;
+  }
+  const syntheticEmail = `m_${normalized}@${MOBILE_DOMAIN}`;
+
+  try {
+    if (mobileSubmitMode === 'signup') {
+      justCreatedAccount = true;
+      await createUserWithEmailAndPassword(auth, syntheticEmail, password);
+      e.target.reset();
+    } else {
+      justCreatedAccount = false;
+      await signInWithEmailAndPassword(auth, syntheticEmail, password);
+      e.target.reset();
+      closeAuthModal();
+    }
+  } catch (err) {
+    justCreatedAccount = false;
+    showAuthError(friendlyAuthError(err, true));
+  }
+});
+
+let emailSubmitMode = 'signin';
+document.querySelectorAll('#emailAuthForm button[data-mode]').forEach((btn) => {
+  btn.addEventListener('click', () => { emailSubmitMode = btn.dataset.mode; });
+});
+
+$('#emailAuthForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!checkFirebaseReady()) return;
+  showAuthError('');
+  const fd = new FormData(e.target);
+  const email = fd.get('email').trim();
+  const password = fd.get('password');
+
+  try {
+    if (emailSubmitMode === 'signup') {
+      justCreatedAccount = true;
+      await createUserWithEmailAndPassword(auth, email, password);
+      e.target.reset();
+    } else {
+      justCreatedAccount = false;
+      await signInWithEmailAndPassword(auth, email, password);
+      e.target.reset();
+      closeAuthModal();
+    }
+  } catch (err) {
+    justCreatedAccount = false;
+    showAuthError(friendlyAuthError(err, false));
+  }
+});
+
+$('#pickPhotoBtn').addEventListener('click', () => $('#profilePhotoInput').click());
+
+$('#profilePhotoInput').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const dataUrl = await resizeImageToDataUrl(file);
+    pendingPhoto = dataUrl;
+    fillAvatarEl($('#profileAvatarPreview'), currentUser, pendingPhoto);
+    $('#removePhotoBtn').classList.remove('hidden');
+    showAuthOk('Photo ready — tap Save Profile to keep it.');
+  } catch (err) {
+    showAuthError(err.message || 'Could not load that image.');
+  }
+});
+
+$('#removePhotoBtn').addEventListener('click', () => {
+  pendingPhoto = '';
+  fillAvatarEl($('#profileAvatarPreview'), currentUser, pendingPhoto);
+  $('#removePhotoBtn').classList.add('hidden');
+  showAuthOk('Photo removed — tap Save Profile to confirm.');
+});
+
+$('#profileForm input[name="dob"]').addEventListener('change', updateProfileAgeHint);
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = $('#toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.classList.remove('show'); }, 2600);
+}
+
+$('#profileForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const prev = sanitizeProfile(data.profile);
+  const nextPhoto = pendingPhoto !== null ? pendingPhoto : prev.photo;
+  data.profile = sanitizeProfile({
+    ...prev,
+    name: String(fd.get('name') || '').trim(),
+    dob: String(fd.get('dob') || '').trim(),
+    gender: String(fd.get('gender') || '').trim(),
+    photo: nextPhoto
+  });
+  pendingPhoto = null;
+  save();
+  updateStatusUI();
+  render();
+  closeAuthModal();
+  showToast(navigator.onLine ? 'Profile saved & synced!' : 'Profile saved offline · will sync');
+});
+
+$('#signOutBtn').addEventListener('click', async () => {
+  flushCloudSync();
+  if (auth) await signOut(auth);
+  closeAuthModal();
+});
+
+// =========================================================================
+// 6. UI RENDERING (ALL ORIGINAL FEATURES PRESERVED)
+// =========================================================================
+const pages = ['Home', 'Savings', 'To-do', 'Notes', 'Daily Wages', 'Reminders', 'Monthly Tables', 'Custom Tables', 'Reports'];
+
+function nav() {
+  $('#tabs').innerHTML = pages.map((p) => `<button class="tab ${page === p ? 'active' : ''}" data-page="${p}">${p}</button>`).join('');
+}
+
+function render() {
+  nav();
+  updateStatusUI();
+  const a = $('#app');
+  const section = (title, body) => `<div class="panel"><h2>${title}</h2>${body}</div>`;
+
+  if (page === 'Home') {
+    const pending = data.tasks.filter((x) => !x.done).length;
+    const wage = data.wages.reduce((s, x) => s + +x.amount, 0);
+    const saved = data.savings.reduce((s, x) => s + x, 0);
+    const acctMeta = getAccountMeta(currentUser);
+    const displayLabel = (data.profile?.name || '').trim() || acctMeta.identifier || 'User';
+    const syncInfo = currentUser
+      ? `<p>Signed in as <b>${esc(displayLabel)}</b>${data.profile?.name && acctMeta.identifier ? ` (${esc(acctMeta.identifier)})` : ''}. Your data works offline and automatically syncs across Android and Web when online.</p>`
+      : `<p>Currently in <b>Guest Mode</b> (device-local storage). You can keep using it offline or <button type="button" class="ghost" id="inlineSignIn" style="padding:4px 9px;font-size:13px">Sign In / Login</button> anytime to sync across devices.</p>`;
+
+    a.innerHTML = `<h2>Dashboard</h2>
+      <div class="grid">
+        <div class="stat">🐷 Savings<strong class="green">${money(saved)}</strong><small>${data.savings.length}/365 numbers marked</small></div>
+        <div class="stat">✅ Pending tasks<strong>${pending}</strong><small>${data.tasks.length - pending} completed</small></div>
+        <div class="stat">💵 Wages recorded<strong>${money(wage)}</strong><small>${data.wages.length} sessions</small></div>
+        <div class="stat">🔔 Reminders<strong>${data.reminders.length}</strong><small>Saved on this device</small></div>
+      </div>
+      ${section('Quick actions', `<div class="actions">${[['Savings', 'Mark savings'], ['To-do', 'Add task'], ['Daily Wages', 'Add wages'], ['Monthly Tables', 'Monthly tables'], ['Custom Tables', 'Create table']].map(([p, t]) => `<button data-go="${p}">${t}</button>`).join('')}</div>`)}
+      ${section('Storage & Cloud Sync', `${syncInfo}<div class="actions"><button class="primary" id="backup">Export backup</button><button class="ghost" id="restoreBtn">Restore backup</button><input id="restoreFile" type="file" accept="application/json" class="hidden"></div>`)}`;
+  } else if (page === 'Savings') {
+    const total = data.savings.reduce((s, n) => s + n, 0);
+    const doneSet = new Set(data.savings);
+    a.innerHTML = `<h2>365-Day Piggy Bank Challenge</h2>${section('Your savings', `<div class="grid"><div class="stat">Total saved<strong class="green" id="savingsTotalVal">${money(total)}</strong></div><div class="stat">Numbers completed<strong id="savingsCountVal">${data.savings.length}/365</strong></div><div class="stat">Challenge target<strong>₹66,795</strong></div></div><div class="actions" style="justify-content:space-between;align-items:center;margin:12px 0"><p class="muted" style="margin:0">Tap a number when you put that amount into your piggy bank. Tap again to undo.</p><button type="button" class="danger" id="clearSavingsBtn" ${data.savings.length ? '' : 'disabled style="opacity:.5;cursor:not-allowed"'}>Clear Task</button></div><div class="savings" id="savingsGrid">${Array.from({ length: 365 }, (_, i) => i + 1).map((n) => `<button type="button" class="num ${doneSet.has(n) ? 'done' : ''}" data-save="${n}">${n}</button>`).join('')}</div>`)}`;
+  } else if (page === 'To-do') {
+    a.innerHTML = `<h2>To-do List</h2>${section('Add a task', `<form id="taskForm"><div class="fields"><div><label>Task</label><input name="title" required placeholder="What needs to be done?"></div><div><label>Due date</label><input name="date" type="date"></div><div><label>Priority</label><select name="priority"><option>Medium</option><option>High</option><option>Low</option></select></div></div><div class="actions"><button class="primary">Add task</button></div></form>`)}${section('My tasks', data.tasks.length ? data.tasks.map((t) => `<div class="item ${t.done ? 'done' : ''}"><input style="width:auto" type="checkbox" data-task="${t.id}" ${t.done ? 'checked' : ''}><div class="grow"><b>${esc(t.title)}</b><small> ${esc(t.date || 'No due date')} · ${esc(t.priority)}</small></div><button class="danger" data-del-task="${t.id}">Delete</button></div>`).join('') : '<p class="muted">No tasks yet.</p>')}`;
+  } else if (page === 'Notes') {
+    a.innerHTML = `<h2>Notes</h2>${section('Create a note', `<form id="noteForm"><div class="fields"><div><label>Title</label><input name="title" placeholder="Note title" required></div><div><label>Category</label><select name="category"><option>Personal</option><option>Work</option><option>Business</option><option>Other</option></select></div></div><label style="margin-top:8px">Note</label><textarea name="body" placeholder="Write your note..."></textarea><div class="actions"><button class="primary">Save note</button></div></form>`)}${section('Saved notes', data.notes.length ? data.notes.map((n) => `<div class="item"><div class="grow"><b>${esc(n.title)}</b> <small>· ${esc(n.category)}</small><p class="note">${esc(n.body)}</p></div><button class="danger" data-del-note="${n.id}">Delete</button></div>`).join('') : '<p class="muted">No notes yet.</p>')}`;
+  } else if (page === 'Daily Wages') {
+    const total = data.wages.reduce((s, w) => s + Number(w.amount), 0);
+    a.innerHTML = `<h2>Daily Wages · Multiple Sessions</h2><div class="stat">Total recorded wages<strong class="green">${money(total)}</strong></div>${section('Add work session', `<form id="wageForm"><div class="fields"><div><label>Date</label><input name="date" type="date" required value="${new Date().toISOString().slice(0, 10)}"></div><div><label>Session</label><select name="session"><option>Morning</option><option>Afternoon</option><option>Evening</option><option>Night</option><option>Other</option></select></div><div><label>Work description</label><input name="work" required placeholder="Work details"></div><div><label>Amount (₹)</label><input name="amount" type="number" min="0" step="0.01" required></div><div><label>Payment status</label><select name="status"><option>Received</option><option>Paid</option><option>Pending</option></select></div></div><div class="actions"><button class="primary">Add session</button></div></form>`)}${section('Wage records', data.wages.length ? `<div class="tablewrap"><table><tr><th>Date</th><th>Session</th><th>Work</th><th>Amount</th><th>Status</th><th class="action-col">Action</th></tr>${data.wages.map((w) => `<tr><td>${esc(w.date)}</td><td>${esc(w.session)}</td><td>${esc(w.work)}</td><td>${money(w.amount)}</td><td>${esc(w.status)}</td><td class="action-cell"><div class="row-actions"><button type="button" class="edit-btn" data-edit-wage="${w.id}">Edit</button><button type="button" class="danger" data-del-wage="${w.id}">Delete</button></div></td></tr>`).join('')}</table></div>` : '<p class="muted">No wage sessions recorded.</p>')}`;
+  } else if (page === 'Reminders') {
+    a.innerHTML = `<h2>Reminders</h2>${section('Add reminder', `<form id="remForm"><div class="fields"><div><label>Reminder</label><input name="title" required placeholder="What should you remember?"></div><div><label>Date</label><input name="date" type="date" required></div><div><label>Time</label><input name="time" type="time" value="09:00" required></div><div><label>Repeat</label><select name="repeat"><option>Does not repeat</option><option>Daily</option><option>Weekly</option><option>Monthly</option></select></div></div><div class="actions"><button class="primary">Save reminder</button></div></form><p class="muted">Reminders are saved offline and synced when signed in. Browser PWAs do not trigger background alarm sounds when closed.</p>`)}${section('Saved reminders', data.reminders.length ? data.reminders.map((r) => `<div class="item"><div class="grow"><b>${esc(r.title)}</b><small> ${esc(r.date)} · ${esc(r.time)} · ${esc(r.repeat)}</small></div><button class="danger" data-del-rem="${r.id}">Delete</button></div>`).join('') : '<p class="muted">No reminders yet.</p>')}`;
+  } else if (page === 'Monthly Tables') {
+    a.innerHTML = `<h2>Monthly Tables</h2>${section('Create a monthly table', `<form id="monthlyTableForm"><div class="fields"><div><label>Table name</label><input name="name" required placeholder="e.g. Monthly Expenses"></div><div><label>Month</label><input name="month" type="month" required value="${new Date().toISOString().slice(0, 7)}"></div><div><label>Column names (comma separated)</label><input name="columns" required placeholder="Date, Description, Amount, Status"></div></div><div class="actions"><button class="primary">Create monthly table</button></div></form>`)}
+      ${data.monthlyTables.map((t) => section(esc(t.name) + ' · ' + esc(t.month), renderTableCardBody(t, 'monthly'))).join('') || '<p class="muted">No monthly tables yet. Create your first table above.</p>'}`;
+  } else if (page === 'Custom Tables') {
+    a.innerHTML = `<h2>Custom Table Creator</h2>${section('Create a table', `<form id="tableForm"><div class="fields"><div><label>Table name</label><input name="name" required placeholder="e.g. Monthly Expenses"></div><div><label>Column names (comma separated)</label><input name="columns" required placeholder="Date, Description, Amount, Status"></div></div><div class="actions"><button class="primary">Create table</button></div></form>`)}${data.tables.map((t) => section(esc(t.name), renderTableCardBody(t, 'custom'))).join('') || '<p class="muted">Create your first custom table above.</p>'}`;
+  } else if (page === 'Reports') {
+    const saved = data.savings.reduce((s, n) => s + n, 0);
+    const wage = data.wages.reduce((s, w) => s + Number(w.amount), 0);
+    const pending = data.tasks.filter((t) => !t.done).length;
+    a.innerHTML = `<h2>Reports &amp; Summary</h2><div class="grid"><div class="stat">Savings<strong class="green">${money(saved)}</strong><small>${data.savings.length} numbers selected</small></div><div class="stat">Wages<strong>${money(wage)}</strong><small>${data.wages.length} sessions</small></div><div class="stat">Tasks pending<strong>${pending}</strong><small>${data.tasks.length} total tasks</small></div><div class="stat">Notes<strong>${data.notes.length}</strong><small>Saved notes</small></div></div>${section('Backup & restore', `<p>Keep a backup file so you can restore your records anytime, even without cloud sign-in.</p><div class="actions"><button class="primary" id="backup">Export all data (JSON)</button><button class="ghost" id="restoreBtn">Restore backup</button><input id="restoreFile" type="file" accept="application/json" class="hidden"></div>`)}`;
+  }
+}
+
+function syncSavingsDOM() {
+  const totalEl = $('#savingsTotalVal');
+  const countEl = $('#savingsCountVal');
+  const clearBtn = $('#clearSavingsBtn');
+  const gridEl = $('#savingsGrid');
+  if (!gridEl) return false;
+  const total = data.savings.reduce((s, n) => s + Number(n), 0);
+  if (totalEl) totalEl.textContent = money(total);
+  if (countEl) countEl.textContent = `${data.savings.length}/365`;
+  if (clearBtn) {
+    clearBtn.disabled = data.savings.length === 0;
+    clearBtn.style.opacity = data.savings.length ? '' : '.5';
+    clearBtn.style.cursor = data.savings.length ? '' : 'not-allowed';
+  }
+  const doneSet = new Set(data.savings);
+  gridEl.querySelectorAll('[data-save]').forEach((btn) => {
+    btn.classList.toggle('done', doneSet.has(+btn.dataset.save));
+  });
+  return true;
+}
+
+function getTableCollection(kind) {
+  return kind === 'monthly' ? data.monthlyTables : data.tables;
+}
+
+function findTable(kind, id) {
+  return getTableCollection(kind).find((x) => x.id == id);
+}
+
+function renderTableCardBody(t, kind) {
+  const isMonthly = kind === 'monthly';
+  const formAttr = isMonthly ? `data-monthly-row="${t.id}"` : `data-row-form="${t.id}"`;
+  const exportAttr = isMonthly ? `data-export-monthly="${t.id}"` : `data-export-table="${t.id}"`;
+  const delTableAttr = isMonthly ? `data-del-monthly="${t.id}"` : `data-del-table="${t.id}"`;
+  const delRowAttr = isMonthly ? 'data-del-monthly-row' : 'data-del-row';
+  const colsSummary = `<p class="muted" style="margin:0 0 8px">Columns: ${t.columns.map(esc).join(' · ')}</p>`;
+  const formHtml = `<form ${formAttr}><div class="fields">${t.columns.map((c, i) => `<div><label>${esc(c)}</label><input name="c${i}" placeholder="${esc(c)}"></div>`).join('')}</div><div class="actions"><button class="primary">Add row</button><button type="button" class="edit-btn" data-edit-table="${kind}:${t.id}">Edit Table</button><button type="button" class="ghost" ${exportAttr}>Export CSV</button><button type="button" class="danger" ${delTableAttr}>Delete table</button></div></form>`;
+  const rowsHtml = t.rows.length
+    ? `<div class="tablewrap"><table><tr>${t.columns.map((c) => `<th>${esc(c)}</th>`).join('')}<th class="action-col">Action</th></tr>${t.rows.map((r, i) => `<tr>${t.columns.map((c, j) => `<td>${esc(r[j] || '')}</td>`).join('')}<td class="action-cell"><div class="row-actions"><button type="button" class="edit-btn" data-edit-row="${kind}:${t.id}:${i}">Edit</button><button type="button" class="danger" ${delRowAttr}="${t.id}:${i}">Delete</button></div></td></tr>`).join('')}</table></div>`
+    : '<p class="muted">No rows yet.</p>';
+  return colsSummary + formHtml + rowsHtml;
+}
+
+function showTableEditError(msg) {
+  const el = $('#tableEditError');
+  if (!msg) { el.classList.add('hidden'); el.textContent = ''; }
+  else { el.textContent = msg; el.classList.remove('hidden'); }
+}
+
+function showRowEditError(msg) {
+  const el = $('#rowEditError');
+  if (!msg) { el.classList.add('hidden'); el.textContent = ''; }
+  else { el.textContent = msg; el.classList.remove('hidden'); }
+}
+
+function renderEditColsList() {
+  const listEl = $('#editColsList');
+  if (!listEl || !tableEditDraft) return;
+  const cols = tableEditDraft.cols;
+  listEl.innerHTML = cols.map((col, idx) => `
+    <div class="col-row">
+      <input type="text" maxlength="60" data-col-idx="${idx}" value="${esc(col.label)}" placeholder="Column ${idx + 1} name" aria-label="Column ${idx + 1} name">
+      <button type="button" class="ghost icon-btn" data-col-up="${idx}" title="Move up" aria-label="Move column up" ${idx === 0 ? 'disabled' : ''}>↑</button>
+      <button type="button" class="ghost icon-btn" data-col-down="${idx}" title="Move down" aria-label="Move column down" ${idx === cols.length - 1 ? 'disabled' : ''}>↓</button>
+      <button type="button" class="danger icon-btn" data-col-del="${idx}" title="Remove column" aria-label="Remove column" ${cols.length <= 1 ? 'disabled' : ''}>✕</button>
+    </div>
+  `).join('');
+}
+
+function openTableEditModal(kind, id) {
+  const t = findTable(kind, id);
+  if (!t) return;
+  tableEditDraft = {
+    kind,
+    id: t.id,
+    cols: t.columns.map((label, origIndex) => ({ origIndex, label: String(label ?? '') }))
+  };
+  showTableEditError('');
+  $('#tableEditTitle').textContent = kind === 'monthly' ? 'Edit Monthly Table' : 'Edit Custom Table';
+  const form = $('#tableEditForm');
+  form.elements.name.value = t.name || '';
+  const monthWrap = $('#tableEditMonthWrap');
+  if (kind === 'monthly') {
+    monthWrap.classList.remove('hidden');
+    form.elements.month.required = true;
+    form.elements.month.value = t.month || new Date().toISOString().slice(0, 7);
+  } else {
+    monthWrap.classList.add('hidden');
+    form.elements.month.required = false;
+    form.elements.month.value = '';
+  }
+  const nRows = t.rows.length;
+  $('#tableEditHint').textContent = nRows
+    ? `${nRows} existing ${nRows === 1 ? 'row' : 'rows'} will keep matching values when you rename or reorder columns.`
+    : 'No rows yet. Rename, add, remove, or reorder columns as needed.';
+  renderEditColsList();
+  $('#tableEditModal').classList.remove('hidden');
+  form.elements.name.focus();
+}
+
+function closeTableEditModal() {
+  tableEditDraft = null;
+  $('#tableEditModal').classList.add('hidden');
+}
+
+function openRowEditModal(kind, id, rowIndex) {
+  const t = findTable(kind, id);
+  if (!t || !t.rows[rowIndex]) return;
+  rowEditState = { kind, id: t.id, rowIndex };
+  showRowEditError('');
+  const row = t.rows[rowIndex];
+  $('#rowEditTitle').textContent = 'Edit Row';
+  const subParts = [t.name];
+  if (kind === 'monthly' && t.month) subParts.push(t.month);
+  subParts.push(`Row ${rowIndex + 1} of ${t.rows.length}`);
+  $('#rowEditSub').textContent = subParts.join(' · ');
+  $('#rowEditFields').innerHTML = t.columns.map((c, i) => `
+    <div>
+      <label>${esc(c)}</label>
+      <input type="text" name="rc${i}" value="${esc(row[i] ?? '')}" placeholder="${esc(c)}">
+    </div>
+  `).join('');
+  $('#rowEditModal').classList.remove('hidden');
+  const firstInp = $('#rowEditFields input');
+  if (firstInp) firstInp.focus();
+}
+
+function closeRowEditModal() {
+  rowEditState = null;
+  $('#rowEditModal').classList.add('hidden');
+}
+
+function showWageEditError(msg) {
+  const el = $('#wageEditError');
+  if (!msg) { el.classList.add('hidden'); el.textContent = ''; }
+  else { el.textContent = msg; el.classList.remove('hidden'); }
+}
+
+function setSelectWithFallback(selectEl, val) {
+  const v = String(val ?? '');
+  if (!Array.from(selectEl.options).some((opt) => opt.value === v || opt.textContent === v) && v) {
+    const opt = document.createElement('option');
+    opt.value = v;
+    opt.textContent = v;
+    selectEl.appendChild(opt);
+  }
+  selectEl.value = v;
+}
+
+function openWageEditModal(id) {
+  const w = data.wages.find((x) => x.id == id);
+  if (!w) return;
+  wageEditId = w.id;
+  showWageEditError('');
+  const form = $('#wageEditForm');
+  form.elements.date.value = w.date || new Date().toISOString().slice(0, 10);
+  setSelectWithFallback(form.elements.session, w.session || 'Morning');
+  form.elements.work.value = w.work || '';
+  form.elements.amount.value = w.amount ?? '';
+  setSelectWithFallback(form.elements.status, w.status || 'Received');
+  $('#wageEditSub').textContent = `${w.date || 'No date'} · ${w.session || 'Session'}`;
+  $('#wageEditModal').classList.remove('hidden');
+  form.elements.work.focus();
+}
+
+function closeWageEditModal() {
+  wageEditId = null;
+  $('#wageEditModal').classList.add('hidden');
+}
+
+function download(name, content, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function backup() {
+  download('my-daily-manager-backup.json', JSON.stringify(data, null, 2), 'application/json');
+}
+
+function csv(rows) {
+  return rows.map((row) => row.map((v) => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
+}
+
+$('#closeTableEditModal').addEventListener('click', closeTableEditModal);
+$('#tableEditModal').addEventListener('click', (e) => {
+  if (e.target.id === 'tableEditModal') closeTableEditModal();
+});
+$('#closeRowEditModal').addEventListener('click', closeRowEditModal);
+$('#rowEditModal').addEventListener('click', (e) => {
+  if (e.target.id === 'rowEditModal') closeRowEditModal();
+});
+$('#closeWageEditModal').addEventListener('click', closeWageEditModal);
+$('#wageEditModal').addEventListener('click', (e) => {
+  if (e.target.id === 'wageEditModal') closeWageEditModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (!$('#wageEditModal').classList.contains('hidden')) closeWageEditModal();
+  else if (!$('#rowEditModal').classList.contains('hidden')) closeRowEditModal();
+  else if (!$('#tableEditModal').classList.contains('hidden')) closeTableEditModal();
+});
+
+$('#addEditColBtn').addEventListener('click', () => {
+  if (!tableEditDraft) return;
+  tableEditDraft.cols.push({ origIndex: null, label: '' });
+  renderEditColsList();
+  const inputs = $('#editColsList').querySelectorAll('input[data-col-idx]');
+  const last = inputs[inputs.length - 1];
+  if (last) last.focus();
+});
+
+$('#editColsList').addEventListener('input', (e) => {
+  if (!tableEditDraft || !e.target.matches('[data-col-idx]')) return;
+  const idx = +e.target.dataset.colIdx;
+  if (tableEditDraft.cols[idx]) tableEditDraft.cols[idx].label = e.target.value;
+});
+
+$('#editColsList').addEventListener('click', (e) => {
+  if (!tableEditDraft) return;
+  const cols = tableEditDraft.cols;
+  const up = e.target.closest('[data-col-up]');
+  if (up) {
+    const i = +up.dataset.colUp;
+    if (i > 0) {
+      [cols[i - 1], cols[i]] = [cols[i], cols[i - 1]];
+      renderEditColsList();
+    }
+    return;
+  }
+  const dn = e.target.closest('[data-col-down]');
+  if (dn) {
+    const i = +dn.dataset.colDown;
+    if (i < cols.length - 1) {
+      [cols[i], cols[i + 1]] = [cols[i + 1], cols[i]];
+      renderEditColsList();
+    }
+    return;
+  }
+  const rm = e.target.closest('[data-col-del]');
+  if (rm) {
+    const i = +rm.dataset.colDel;
+    if (cols.length <= 1) return;
+    cols.splice(i, 1);
+    renderEditColsList();
+  }
+});
+
+$('#tableEditForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!tableEditDraft) return;
+  const t = findTable(tableEditDraft.kind, tableEditDraft.id);
+  if (!t) {
+    showTableEditError('This table no longer exists.');
+    return;
+  }
+  const name = String(e.target.elements.name.value || '').trim();
+  if (!name) {
+    showTableEditError('Please enter a table name.');
+    return;
+  }
+  let month = '';
+  if (tableEditDraft.kind === 'monthly') {
+    month = String(e.target.elements.month.value || '').trim();
+    if (!month) {
+      showTableEditError('Please select a month.');
+      return;
+    }
+  }
+  const cleanCols = tableEditDraft.cols.map((c) => ({
+    origIndex: c.origIndex,
+    label: String(c.label || '').trim()
+  }));
+  if (!cleanCols.length) {
+    showTableEditError('Add at least one column.');
+    return;
+  }
+  if (cleanCols.some((c) => !c.label)) {
+    showTableEditError('Please enter a name for every column (or remove blank columns).');
+    return;
+  }
+  // Confirm if removing an existing column that contains saved cell values
+  const keptOrig = new Set(cleanCols.filter((c) => c.origIndex !== null).map((c) => c.origIndex));
+  const droppedWithData = t.columns.filter((colName, origIdx) =>
+    !keptOrig.has(origIdx) && t.rows.some((r) => String(r[origIdx] ?? '').trim() !== '')
+  );
+  if (droppedWithData.length) {
+    const ok = confirm(`Removing column${droppedWithData.length > 1 ? 's' : ''} (${droppedWithData.join(', ')}) will permanently remove saved values in ${droppedWithData.length > 1 ? 'those columns' : 'that column'}. Continue?`);
+    if (!ok) return;
+  }
+  t.name = name;
+  if (tableEditDraft.kind === 'monthly') t.month = month;
+  t.columns = cleanCols.map((c) => c.label);
+  t.rows = t.rows.map((r) => cleanCols.map((c) => (c.origIndex !== null ? String(r[c.origIndex] ?? '') : '')));
+  save();
+  render();
+  closeTableEditModal();
+  showToast(navigator.onLine ? 'Table updated & synced!' : 'Table updated offline · will sync');
+});
+
+$('#rowEditForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!rowEditState) return;
+  const t = findTable(rowEditState.kind, rowEditState.id);
+  if (!t || !t.rows[rowEditState.rowIndex]) {
+    showRowEditError('This row no longer exists.');
+    return;
+  }
+  const fd = new FormData(e.target);
+  t.rows[rowEditState.rowIndex] = t.columns.map((_, i) => String(fd.get('rc' + i) ?? ''));
+  save();
+  render();
+  closeRowEditModal();
+  showToast(navigator.onLine ? 'Row updated & synced!' : 'Row updated offline · will sync');
+});
+
+$('#wageEditForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (wageEditId === null) return;
+  const idx = data.wages.findIndex((x) => x.id == wageEditId);
+  if (idx === -1) {
+    showWageEditError('This wage record no longer exists.');
+    return;
+  }
+  const fd = new FormData(e.target);
+  const amt = String(fd.get('amount') ?? '').trim();
+  if (amt === '' || isNaN(Number(amt)) || Number(amt) < 0) {
+    showWageEditError('Please enter a valid amount (0 or more).');
+    return;
+  }
+  data.wages[idx] = {
+    ...data.wages[idx],
+    date: String(fd.get('date') || '').trim(),
+    session: String(fd.get('session') || '').trim(),
+    work: String(fd.get('work') || '').trim(),
+    amount: amt,
+    status: String(fd.get('status') || '').trim()
+  };
+  save();
+  render();
+  closeWageEditModal();
+  showToast(navigator.onLine ? 'Wage record updated & synced!' : 'Wage record updated offline · will sync');
+});
+
+// =========================================================================
+// 7. EVENT DELEGATION
+// =========================================================================
+document.addEventListener('click', (e) => {
+  if (e.target.id === 'inlineSignIn') { openAuthModal(); return; }
+  let p = e.target.closest('[data-page]')?.dataset.page; if (p) { flushCloudSync(); page = p; render(); return; }
+  p = e.target.closest('[data-go]')?.dataset.go; if (p) { flushCloudSync(); page = p; render(); return; }
+  if (e.target.id === 'clearSavingsBtn') {
+    if (!data.savings.length) return;
+    if (confirm('Clear all marked savings numbers and restart the 365-Day challenge from the beginning?')) {
+      data.savings = [];
+      if (!syncSavingsDOM()) render();
+      save();
+    }
+    return;
+  }
+  const saveBtn = e.target.closest('[data-save]');
+  if (saveBtn) {
+    const n = +saveBtn.dataset.save;
+    const isRemoving = data.savings.includes(n);
+    data.savings = isRemoving ? data.savings.filter((x) => x !== n) : [...data.savings, n];
+    // Instant DOM update first (zero full-page rebuild, zero scroll jump)
+    saveBtn.classList.toggle('done', !isRemoving);
+    const totalEl = $('#savingsTotalVal');
+    const countEl = $('#savingsCountVal');
+    const clearBtn = $('#clearSavingsBtn');
+    if (totalEl) totalEl.textContent = money(data.savings.reduce((s, x) => s + Number(x), 0));
+    if (countEl) countEl.textContent = `${data.savings.length}/365`;
+    if (clearBtn) {
+      clearBtn.disabled = data.savings.length === 0;
+      clearBtn.style.opacity = data.savings.length ? '' : '.5';
+      clearBtn.style.cursor = data.savings.length ? '' : 'not-allowed';
+    }
+    // Persist locally immediately and debounce cloud sync by 300ms for smooth rapid tapping
+    save({ debounceCloud: 300 });
+    return;
+  }
+  let id = e.target.closest('[data-del-task]')?.dataset.delTask; if (id) { data.tasks = data.tasks.filter((x) => x.id != id); save(); render(); return; }
+  id = e.target.closest('[data-del-note]')?.dataset.delNote; if (id) { data.notes = data.notes.filter((x) => x.id != id); save(); render(); return; }
+  id = e.target.closest('[data-edit-wage]')?.dataset.editWage;
+  if (id) { openWageEditModal(id); return; }
+  id = e.target.closest('[data-del-wage]')?.dataset.delWage; if (id) { data.wages = data.wages.filter((x) => x.id != id); save(); render(); return; }
+  id = e.target.closest('[data-del-rem]')?.dataset.delRem; if (id) { data.reminders = data.reminders.filter((x) => x.id != id); save(); render(); return; }
+  const editTbl = e.target.closest('[data-edit-table]')?.dataset.editTable;
+  if (editTbl) {
+    const [kind, tid] = editTbl.split(':');
+    openTableEditModal(kind, tid);
+    return;
+  }
+  const editRow = e.target.closest('[data-edit-row]')?.dataset.editRow;
+  if (editRow) {
+    const [kind, tid, rIdx] = editRow.split(':');
+    openRowEditModal(kind, tid, +rIdx);
+    return;
+  }
+  id = e.target.closest('[data-del-table]')?.dataset.delTable;
+  if (id) {
+    const t = data.tables.find((x) => x.id == id);
+    if (t && t.rows.length && !confirm(`Delete table "${t.name}" and all ${t.rows.length} rows?`)) return;
+    data.tables = data.tables.filter((x) => x.id != id); save(); render(); return;
+  }
+  const rr = e.target.closest('[data-del-row]')?.dataset.delRow;
+  if (rr) { const [tid, i] = rr.split(':'); const t = data.tables.find((x) => x.id == tid); t.rows.splice(+i, 1); save(); render(); return; }
+  id = e.target.closest('[data-export-table]')?.dataset.exportTable;
+  if (id) { const t = data.tables.find((x) => x.id == id); download(t.name.replace(/\W+/g, '_') + '.csv', csv([t.columns, ...t.rows]), 'text/csv'); return; }
+  if (e.target.id === 'backup') { backup(); return; }
+  if (e.target.id === 'restoreBtn') { $('#restoreFile').click(); return; }
+  id = e.target.closest('[data-del-monthly]')?.dataset.delMonthly;
+  if (id) {
+    const t = data.monthlyTables.find((x) => x.id == id);
+    if (t && t.rows.length && !confirm(`Delete table "${t.name}" and all ${t.rows.length} rows?`)) return;
+    data.monthlyTables = data.monthlyTables.filter((x) => x.id != id); save(); render(); return;
+  }
+  const mr = e.target.closest('[data-del-monthly-row]')?.dataset.delMonthlyRow;
+  if (mr) { const [tid, i] = mr.split(':'); const t = data.monthlyTables.find((x) => x.id == tid); t.rows.splice(+i, 1); save(); render(); return; }
+  id = e.target.closest('[data-export-monthly]')?.dataset.exportMonthly;
+  if (id) { const t = data.monthlyTables.find((x) => x.id == id); download(t.name.replace(/\W+/g, '_') + '_' + t.month + '.csv', csv([t.columns, ...t.rows]), 'text/csv'); return; }
+});
+
+document.addEventListener('change', (e) => {
+  if (e.target.matches('[data-task]')) {
+    const t = data.tasks.find((x) => x.id == e.target.dataset.task);
+    if (t) t.done = e.target.checked;
+    save(); render();
+  }
+  if (e.target.id === 'restoreFile' && e.target.files[0]) {
+    const f = e.target.files[0];
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const obj = JSON.parse(r.result);
+        if (!obj || !Array.isArray(obj.savings)) throw Error();
+        data = {
+          ...defaults(),
+          savings: obj.savings || [],
+          tasks: obj.tasks || [],
+          notes: obj.notes || [],
+          wages: obj.wages || [],
+          reminders: obj.reminders || [],
+          tables: unwrapTables(obj.tables),
+          monthlyTables: unwrapTables(obj.monthlyTables),
+          profile: obj.profile ? sanitizeProfile(obj.profile) : sanitizeProfile(data.profile)
+        };
+        save(); render();
+        alert('Backup restored.');
+      } catch (err) {
+        alert('That backup file is not valid.');
+      }
+    };
+    r.readAsText(f);
+  }
+});
+
+document.addEventListener('submit', (e) => {
+  if (['emailAuthForm', 'mobileAuthForm', 'profileForm', 'tableEditForm', 'rowEditForm', 'wageEditForm'].includes(e.target.id)) return;
+  e.preventDefault();
+  const f = e.target;
+  const d = Object.fromEntries(new FormData(f).entries());
+  if (f.id === 'taskForm') data.tasks.unshift({ id: Date.now(), ...d, done: false });
+  if (f.id === 'noteForm') data.notes.unshift({ id: Date.now(), ...d });
+  if (f.id === 'wageForm') data.wages.unshift({ id: Date.now(), ...d });
+  if (f.id === 'remForm') data.reminders.unshift({ id: Date.now(), ...d });
+  if (f.id === 'tableForm') {
+    const cols = d.columns.split(',').map((x) => x.trim()).filter(Boolean);
+    if (!cols.length) return;
+    data.tables.unshift({ id: Date.now(), name: d.name, columns: cols, rows: [] });
+  }
+  if (f.id === 'monthlyTableForm') {
+    const cols = d.columns.split(',').map((x) => x.trim()).filter(Boolean);
+    if (!cols.length) return;
+    data.monthlyTables.unshift({ id: Date.now(), name: d.name, month: d.month, columns: cols, rows: [] });
+  }
+  if (f.dataset.rowForm) {
+    const t = data.tables.find((x) => x.id == f.dataset.rowForm);
+    t.rows.push(t.columns.map((c, i) => d['c' + i] || ''));
+  }
+  if (f.dataset.monthlyRow) {
+    const t = data.monthlyTables.find((x) => x.id == f.dataset.monthlyRow);
+    t.rows.push(t.columns.map((c, i) => d['c' + i] || ''));
+  }
+  save(); render();
+});
+
+render();
+</script>
+</body>
+</html>
