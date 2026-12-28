@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "twa.my_daily_manager_5e1c3.web.app",
+        "sha256_cert_fingerprints": ["95:C5:57:37:A2:52:B0:4D:5F:E0:A5:FA:9A:35:67:82:58:98:CC:3F:19:AE:56:41:49:F7:E7:45:8C:BE:C7:4F"]
+      }
+    }]

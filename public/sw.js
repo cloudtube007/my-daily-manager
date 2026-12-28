@@ -1,4 +1,4 @@
-const CACHE_NAME = 'my-daily-manager-v1';
+const CACHE_NAME = 'my-daily-manager-v12';
 const APP_SHELL = [
   './',
   './index.html',

@@ -137,6 +137,7 @@ footer{padding:18px;text-align:center;color:var(--muted);font-size:12px}
 
     <div id="signedOutView">
       <button type="button" class="primary" id="googleSignInBtn" style="width:100%">Continue with Google</button>
+      <button type="button" class="ghost" id="facebookSignInBtn" style="width:100%;margin-top:8px">Continue with Facebook</button>
       <div class="divider">or mobile / email</div>
 
       <div class="auth-tabs" role="tablist">
@@ -373,6 +374,7 @@ import {
   getAuth,
   onAuthStateChanged,
   GoogleAuthProvider,
+  FacebookAuthProvider,
   signInWithPopup,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -575,8 +577,9 @@ function getAccountMeta(user) {
     return { method: 'MOBILE', identifier: formatted, isMobile: true };
   }
   const hasGoogle = Array.isArray(user.providerData) && user.providerData.some((p) => p.providerId === 'google.com');
+  const hasFacebook = Array.isArray(user.providerData) && user.providerData.some((p) => p.providerId === 'facebook.com');
   return {
-    method: hasGoogle ? 'GOOGLE' : 'EMAIL',
+    method: hasGoogle ? 'GOOGLE' : (hasFacebook ? 'FACEBOOK' : 'EMAIL'),
     identifier: user.email || user.displayName || 'Signed-in user',
     isMobile: false
   };
@@ -1058,6 +1061,17 @@ $('#googleSignInBtn').addEventListener('click', async () => {
   showAuthError('');
   try {
     await signInWithPopup(auth, new GoogleAuthProvider());
+    closeAuthModal();
+  } catch (err) {
+    showAuthError(friendlyAuthError(err, false));
+  }
+});
+
+$('#facebookSignInBtn').addEventListener('click', async () => {
+  if (!checkFirebaseReady()) return;
+  showAuthError('');
+  try {
+    await signInWithPopup(auth, new FacebookAuthProvider());
     closeAuthModal();
   } catch (err) {
     showAuthError(friendlyAuthError(err, false));
