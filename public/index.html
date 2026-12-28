@@ -7,8 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
-<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
 <title>My Daily Manager</title>
 <style>
 :root{--bg:#f4f7fb;--panel:#fff;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--blue:#2563eb;--green:#15803d;--amber:#b45309;--soft:#eff6ff}
@@ -119,7 +122,7 @@ footer{padding:18px;text-align:center;color:var(--muted);font-size:12px}
 <main class="wrap">
   <nav class="tabs" id="tabs"></nav>
   <section id="app"></section>
-  <footer id="footerNote">Works offline on Android &amp; Web. Sign in anytime to sync across your devices.</footer>
+  <footer id="footerNote">Works offline on Android &amp; Web. Sign in anytime to sync across your devices.<br><a href="./privacy.html" style="color:var(--blue);text-decoration:none">Privacy Policy</a> · <a href="./delete-account.html" style="color:var(--blue);text-decoration:none">Delete Account</a></footer>
 </main>
 
 <!-- Sign In / Account Modal -->
@@ -239,6 +242,10 @@ footer{padding:18px;text-align:center;color:var(--muted);font-size:12px}
       <div class="actions" style="margin-top:12px">
         <button type="button" class="danger" id="signOutBtn" style="flex:1">Sign Out</button>
         <button type="button" class="ghost" id="closeAuthModal2" style="flex:1">Close</button>
+      </div>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <span style="font-size:12px"><a href="./privacy.html" style="color:var(--blue);text-decoration:none">Privacy Policy</a></span>
+        <button type="button" id="deleteAccountBtn" style="background:transparent;border:0;color:#b91c1c;font-size:12px;font-weight:700;padding:4px 6px;cursor:pointer;text-decoration:underline">Delete Account</button>
       </div>
     </div>
   </div>
@@ -369,7 +376,8 @@ import {
   signInWithPopup,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
-  signOut
+  signOut,
+  deleteUser
 } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
 import {
   initializeFirestore,
@@ -378,6 +386,7 @@ import {
   doc,
   getDoc,
   setDoc,
+  deleteDoc,
   onSnapshot
 } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 
@@ -1182,6 +1191,62 @@ $('#signOutBtn').addEventListener('click', async () => {
   flushCloudSync();
   if (auth) await signOut(auth);
   closeAuthModal();
+});
+
+$('#deleteAccountBtn').addEventListener('click', async () => {
+  if (!currentUser || !auth) return;
+  if (!navigator.onLine) {
+    showAuthError('Connect to the internet first to permanently delete your account and cloud data.');
+    return;
+  }
+  const ok = confirm('Permanently delete your My Daily Manager account and ALL cloud-synced data? This cannot be undone. (Export a backup first if needed.)');
+  if (!ok) return;
+
+  const userObj = currentUser;
+  const uid = userObj.uid;
+  const lastSignInMs = userObj.metadata?.lastSignInTime ? Date.parse(userObj.metadata.lastSignInTime) : 0;
+  // Require a recent sign-in (~4 min) before deleting cloud data so deleteUser does not hit auth/requires-recent-login after data removal
+  if (lastSignInMs && (Date.now() - lastSignInMs > 4 * 60 * 1000)) {
+    showAuthError('For security, please sign out, sign back in, and tap Delete Account again within a few minutes.');
+    return;
+  }
+
+  const btn = $('#deleteAccountBtn');
+  btn.disabled = true;
+  btn.textContent = 'Deleting...';
+  try {
+    if (cloudSyncTimer) {
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = null;
+      pendingCloudSyncUid = '';
+    }
+    if (unsubscribeCloud) {
+      unsubscribeCloud();
+      unsubscribeCloud = null;
+    }
+    if (db) {
+      await deleteDoc(doc(db, 'users', uid, 'appData', 'manager'));
+    }
+    await deleteUser(userObj);
+    localStorage.removeItem(KEY);
+    localStorage.removeItem(LEGACY_KEY);
+    localStorage.removeItem(LAST_UID_KEY);
+    data = defaults();
+    currentUser = null;
+    lastHeaderBtnKey = '';
+    closeAuthModal();
+    render();
+    showToast('Account & data deleted.');
+  } catch (err) {
+    if (err?.code === 'auth/requires-recent-login') {
+      showAuthError('For security, please sign out, sign back in, and try Delete Account again.');
+    } else {
+      showAuthError(err?.message || 'Could not delete account. Please try again or email support.');
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Delete Account';
+  }
 });
 
 // =========================================================================

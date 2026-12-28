@@ -1,9 +1,12 @@
-const CACHE_NAME = 'my-daily-manager-v10';
+const CACHE_NAME = 'my-daily-manager-v1';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg'
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png'
 ];
 
 self.addEventListener('install', (event) => {
