@@ -1,7 +1,18 @@
-const CACHE_NAME = 'my-daily-manager-v12';
+const CACHE_NAME = 'my-daily-manager-v15';
 const APP_SHELL = [
   './',
   './index.html',
+  './styles.css',
+  './js/app.js',
+  './js/pages/home.index.js',
+  './js/pages/savings.index.js',
+  './js/pages/todo.index.js',
+  './js/pages/notes.index.js',
+  './js/pages/wages.index.js',
+  './js/pages/reminders.index.js',
+  './js/pages/monthly-tables.index.js',
+  './js/pages/custom-tables.index.js',
+  './js/pages/reports.index.js',
   './manifest.json',
   './icon.svg',
   './icon-192.png',
