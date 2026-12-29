@@ -38,5 +38,21 @@
       "type": "image/svg+xml",
       "purpose": "any"
     }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/mobile.png",
+      "sizes": "800x1716",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Daily Manager Mobile View"
+    },
+    {
+      "src": "/screenshots/desktop.png",
+      "sizes": "1147x945",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Daily Manager Desktop View"
+    }
   ]
 }

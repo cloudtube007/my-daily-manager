@@ -2,7 +2,7 @@
       "relation": ["delegate_permission/common.handle_all_urls"],
       "target": {
         "namespace": "android_app",
-        "package_name": "twa.my_daily_manager_5e1c3.web.app",
-        "sha256_cert_fingerprints": ["95:C5:57:37:A2:52:B0:4D:5F:E0:A5:FA:9A:35:67:82:58:98:CC:3F:19:AE:56:41:49:F7:E7:45:8C:BE:C7:4F"]
+        "package_name": "app.web.my_daily_manager_5e1c3.twa",
+        "sha256_cert_fingerprints": ["36:D1:BE:2C:F4:C9:2D:F5:02:28:17:A7:2F:45:0A:4E:39:40:12:FD:75:4D:28:92:E8:0C:F2:6C:34:31:78:87"]
       }
     }]
