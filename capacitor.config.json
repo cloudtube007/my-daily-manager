@@ -1,0 +1,8 @@
+{
+  "appId": "com.mydailymanager.app",
+  "appName": "MYRO",
+  "webDir": "public",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "auto"
+  }
+}

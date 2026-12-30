@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#172d48">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<title>Privacy Policy — My Daily Manager</title>
+<title>Privacy Policy — MYRO</title>
 <style>
   body{margin:0;background:#f4f7fb;color:#172033;font:15px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
-  header{background:#172d48;color:#fff;padding:20px 18px;text-align:center}
+  header{background:#172d48;color:#fff;padding:calc(env(safe-area-inset-top, 24px) + 16px) 18px 20px;text-align:center}
   header h1{margin:0;font-size:22px}
   header p{margin:4px 0 0;color:#cbd5e1;font-size:13px}
   main{max-width:780px;margin:20px auto;padding:0 16px 40px}
@@ -26,15 +26,15 @@
 </head>
 <body>
 <header>
-  <h1>My Daily Manager</h1>
+  <h1>MYRO</h1>
   <p>Privacy Policy · Effective December 28, 2026</p>
 </header>
 <main>
   <div class="card">
-    <p>This Privacy Policy explains how <strong>My Daily Manager</strong> (operated by Pulimi Venkata Ratnam, hosted at <a href="https://my-daily-manager-5e1c3.web.app">my-daily-manager-5e1c3.web.app</a>) handles your information on the Web and Android app.</p>
+    <p>This Privacy Policy explains how <strong>MYRO</strong> (operated by Venkat and Venkatesh, hosted at <a href="https://my-daily-manager-5e1c3.web.app">my-daily-manager-5e1c3.web.app</a>) handles your information on the Web and Android app.</p>
 
     <h2>1. Guest Mode (Offline Only)</h2>
-    <p>You can use My Daily Manager without creating an account. In Guest Mode, your savings, tasks, notes, daily wages, reminders, and tables are stored locally on your device using browser storage (<code>localStorage</code>) and are not uploaded to our servers.</p>
+    <p>You can use MYRO without creating an account. In Guest Mode, your savings, tasks, notes, daily wages, reminders, and tables are stored locally on your device using browser storage (<code>localStorage</code>) and are not uploaded to our servers.</p>
 
     <h2>2. Information Collected When You Sign In</h2>
     <p>If you choose to create an account or sign in for cross-device cloud sync, the app processes:</p>
@@ -48,22 +48,65 @@
     <p>Your information is used strictly to authenticate you, save your entries offline, and sync them across your Web and Android devices via <strong>Google Firebase</strong> (Firebase Authentication, Cloud Firestore, and Firebase Hosting). Data is transmitted over encrypted HTTPS connections and access is restricted to your signed-in account by Firestore security rules.</p>
 
     <h2>4. No Ads or Data Selling</h2>
-    <p>My Daily Manager does not show third-party ads, does not include third-party advertising or behavioral tracking SDKs, and does not sell or rent your personal data.</p>
+    <p>MYRO does not show third-party ads, does not include third-party advertising or behavioral tracking SDKs, and does not sell or rent your personal data.</p>
 
     <h2>5. Backups &amp; Exports</h2>
-    <p>You can export your records as JSON or CSV files at any time. Downloaded files are stored wherever your device saves downloads and are under your control.</p>
+    <p>You can export or share your records as JSON, Excel, PDF, Word, or Image files at any time. Downloaded files are stored wherever your device saves downloads and are under your control.</p>
 
     <h2>6. Deleting Your Account &amp; Data</h2>
     <p>You can delete your account and cloud-synced data directly inside the app under <strong>Account → Delete Account</strong>, or request deletion by visiting our <a href="./delete-account.html">Account Deletion page</a>.</p>
 
     <h2>7. Children's Privacy</h2>
-    <p>My Daily Manager is not intended for children under 13 years of age, and we do not knowingly collect personal data from children under 13.</p>
+    <p>MYRO is not intended for children under 13 years of age, and we do not knowingly collect personal data from children under 13.</p>
 
     <h2>8. Changes &amp; Contact</h2>
     <p>If this policy is updated, the effective date at the top of this page will change. For questions or privacy requests, contact:</p>
-    <p><strong>Pulimi Venkata Ratnam</strong><br>Email: <a href="mailto:vllogs.pvr@gmail.com">vllogs.pvr@gmail.com</a></p>
+    <p><strong>Venkat and Venkatesh</strong><br>Email: <span id="privacyEmailText">YOUR_EMAIL@gmail.com</span></p>
+    <form id="privacySuggestionForm" style="margin-top:12px">
+      <label style="display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:#172033">Suggestion Box</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="privacySuggestionInput" type="text" required placeholder="Write your suggestion and press Enter..." style="flex:1;min-width:200px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit">
+        <button type="submit" style="border:0;border-radius:10px;padding:10px 16px;background:#002970;color:#fff;font-weight:700;cursor:pointer">Send</button>
+      </div>
+      <div id="privacySuggestionStatus" style="font-size:13px;margin-top:6px;color:#15803d"></div>
+    </form>
+    <script>
+      const MYRO_CONTACT_EMAIL = 'YOUR_EMAIL@gmail.com'; // <-- Replace with your Gmail ID
+      document.getElementById('privacyEmailText').textContent = MYRO_CONTACT_EMAIL;
+      document.getElementById('privacySuggestionForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const inp = document.getElementById('privacySuggestionInput');
+        const st = document.getElementById('privacySuggestionStatus');
+        const msg = inp.value.trim();
+        if (!msg) return;
+        if (MYRO_CONTACT_EMAIL === 'YOUR_EMAIL@gmail.com') {
+          st.style.color = '#b45309';
+          st.textContent = 'Set your email ID in privacy.html (MYRO_CONTACT_EMAIL) to receive suggestions.';
+          return;
+        }
+        st.style.color = '#475569';
+        st.textContent = 'Sending suggestion...';
+        try {
+          const res = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(MYRO_CONTACT_EMAIL), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ _subject: 'MYRO App Suggestion', message: msg })
+          });
+          if (res.ok) {
+            st.style.color = '#15803d';
+            st.textContent = 'Suggestion sent! Thank you.';
+            inp.value = '';
+          } else {
+            throw new Error('Failed');
+          }
+        } catch (err) {
+          window.location.href = 'mailto:' + encodeURIComponent(MYRO_CONTACT_EMAIL) + '?subject=' + encodeURIComponent('MYRO App Suggestion') + '&body=' + encodeURIComponent(msg);
+          st.textContent = 'Opening email app...';
+        }
+      });
+    </script>
 
-    <a class="back" href="./">← Back to My Daily Manager</a>
+    <a class="back" href="./">← Back to MYRO</a>
   </div>
 </main>
 </body>

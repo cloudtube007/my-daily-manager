@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "My Daily Manager",
-  "short_name": "Daily Manager",
-  "description": "Personal offline & online organizer for savings, tasks, notes, wages, reminders, and custom tables.",
+  "name": "MYRO",
+  "short_name": "MYRO",
+  "description": "Make Your Money Grow \u2014 offline & cloud organizer for savings, tasks, notes, wages, reminders, and tables.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#f4f7fb",
-  "theme_color": "#172d48",
+  "theme_color": "#d8efff",
   "categories": [
     "productivity",
     "finance"

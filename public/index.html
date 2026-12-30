@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#172d48">
+<meta name="theme-color" content="#d8efff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.json">
@@ -12,24 +12,60 @@
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
-<title>My Daily Manager</title>
+<title>MYRO</title>
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-<header>
-  <div>
-    <h1>🐷 My Daily Manager</h1>
-    <p id="headerSub">Personal offline &amp; cloud organizer</p>
+<header class="app-header">
+  <div class="header-left">
+    <button type="button" class="icon-btn" id="menuBtn" aria-label="Open menu">☰</button>
+    <div class="header-brand">
+      <h1 id="headerTitle">MYRO</h1>
+      <p id="headerSub">Make Your Money Grow</p>
+    </div>
   </div>
-  <div class="header-controls">
-    <span class="badge guest" id="syncBadge">GUEST · DEVICE ONLY</span>
-    <button class="header-ghost hidden" id="installBtn">Install App</button>
-    <button class="header-btn" id="authBtn">Sign In / Login</button>
+  <div class="header-right">
+    <div class="notif-wrap">
+      <button type="button" class="icon-btn notif-trigger" id="notifBtn" aria-label="Notifications">
+        <span>🔔</span>
+        <span class="notif-badge hidden" id="notifBadge">0</span>
+      </button>
+      <div class="notif-panel hidden" id="notifPanel" role="dialog" aria-label="Notifications">
+        <div class="notif-panel-head">
+          <strong>Notifications</strong>
+          <button type="button" class="notif-mark-btn" id="markNotifReadBtn">Mark all read</button>
+        </div>
+        <div class="notif-list" id="notifList"></div>
+      </div>
+    </div>
   </div>
 </header>
 
+<!-- Slide-Out Menu Drawer -->
+<div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+<aside class="nav-drawer" id="navDrawer" aria-hidden="true">
+  <div class="drawer-top">
+    <div class="drawer-brand"><img src="./icon-192.png" class="drawer-logo-img" alt=""><span>MYRO</span></div>
+    <button type="button" class="icon-btn drawer-close" id="closeDrawerBtn" aria-label="Close menu">✕</button>
+  </div>
+  <div class="drawer-account">
+    <button type="button" class="drawer-profile-card" id="authBtn" aria-label="Open Account and Profile">
+      <span class="dp-avatar" id="drawerAvatar">👤</span>
+      <span class="dp-info">
+        <span class="dp-name-row">
+          <span class="dp-name" id="drawerProfileName">Sign In / Login</span>
+        </span>
+        <span class="dp-sub" id="drawerProfileSub">Tap to sync across devices</span>
+        <span class="dp-status guest" id="syncBadge">● Guest · Device Only</span>
+      </span>
+      <span class="dp-chevron" aria-hidden="true">›</span>
+    </button>
+    <button class="header-ghost hidden" id="installBtn">Install App</button>
+  </div>
+  <nav class="tabs drawer-tabs" id="tabs"></nav>
+</aside>
+
 <main class="wrap">
-  <nav class="tabs" id="tabs"></nav>
   <section id="app"></section>
   <footer id="footerNote">Works offline on Android &amp; Web. Sign in anytime to sync across your devices.<br><a href="./privacy.html" style="color:var(--blue);text-decoration:none">Privacy Policy</a> · <a href="./delete-account.html" style="color:var(--blue);text-decoration:none">Delete Account</a></footer>
 </main>
@@ -45,6 +81,41 @@
     <div id="authOk" class="ok hidden"></div>
 
     <div id="signedOutView">
+      <div class="auth-mode-tabs" role="tablist">
+        <button type="button" class="auth-mode-tab active" data-auth-mode="signin">Sign In</button>
+        <button type="button" class="auth-mode-tab" data-auth-mode="signup">Create Account</button>
+      </div>
+
+      <div id="signupProfileFields" class="signup-profile-box hidden">
+        <div style="margin-bottom:8px">
+          <label>Salutation / Title</label>
+          <div class="title-toggle" role="group" aria-label="Title">
+            <button type="button" class="title-opt active" data-signup-title="Mr.">Mr.</button>
+            <button type="button" class="title-opt" data-signup-title="Ms.">Ms.</button>
+          </div>
+          <input type="hidden" id="signupTitle" value="Mr.">
+        </div>
+        <div style="margin-bottom:8px">
+          <label>Full Name</label>
+          <input id="signupName" type="text" maxlength="60" placeholder="Enter your full name">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+          <div>
+            <label>Date of Birth</label>
+            <input id="signupDob" type="date">
+          </div>
+          <div>
+            <label>Gender</label>
+            <select id="signupGender">
+              <option value="">Select</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
       <button type="button" class="auth-btn auth-google" id="googleSignInBtn">
         <svg class="auth-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.28 1.5-1.12 2.77-2.39 3.62v3.01h3.87c2.26-2.08 3.54-5.15 3.54-9.37z"/>
@@ -92,8 +163,7 @@
         </div>
         <p class="hint">No email or Google account needed. No SMS OTP is sent — please remember your password (automatic SMS reset is not available).</p>
         <div class="actions">
-          <button type="submit" class="primary" data-mobile-mode="signin" style="flex:1">Sign In</button>
-          <button type="submit" class="ghost" data-mobile-mode="signup" style="flex:1">Create Account</button>
+          <button type="submit" class="primary" id="mobileAuthSubmitBtn" style="width:100%">Sign In</button>
         </div>
       </form>
 
@@ -111,8 +181,7 @@
           </div>
         </div>
         <div class="actions">
-          <button type="submit" class="primary" data-mode="signin" style="flex:1">Sign In</button>
-          <button type="submit" class="ghost" data-mode="signup" style="flex:1">Create Account</button>
+          <button type="submit" class="primary" id="emailAuthSubmitBtn" style="width:100%">Sign In</button>
         </div>
       </form>
 
@@ -122,24 +191,41 @@
     </div>
 
     <div id="signedInView" class="hidden">
-      <div class="profile-head">
-        <div class="avatar" id="profileAvatarPreview">U</div>
-        <div class="profile-meta">
-          <span class="acct-pill" id="accountMethodBadge">ACCOUNT</span>
-          <div class="acct-id" id="userEmailLabel"></div>
-          <div class="avatar-actions">
-            <button type="button" class="ghost" id="pickPhotoBtn">Upload Photo</button>
-            <button type="button" class="danger hidden" id="removePhotoBtn">Remove</button>
-            <input type="file" id="profilePhotoInput" accept="image/*" class="hidden">
+      <div class="profile-hero-card">
+        <div class="profile-avatar-wrap">
+          <div class="avatar profile-avatar-lg" id="profileAvatarPreview">U</div>
+          <button type="button" class="avatar-cam-btn" id="pickPhotoBtn" title="Upload Photo" aria-label="Upload Photo">📷</button>
+          <input type="file" id="profilePhotoInput" accept="image/*" class="hidden">
+        </div>
+        <div class="profile-hero-info">
+          <div class="profile-name-row">
+            <span class="profile-hero-name" id="profileHeroName">User</span>
           </div>
-          <p class="hint" style="margin-top:4px">Auto-resized for offline &amp; cloud sync.</p>
+          <div class="profile-id-row">
+            <span class="acct-id" id="userEmailLabel"></span>
+            <button type="button" class="copy-id-btn" id="copyAccountIdBtn" title="Copy ID" aria-label="Copy ID">⧉</button>
+          </div>
+          <div class="profile-sub-actions">
+            <span class="acct-pill" id="accountMethodBadge">ACCOUNT</span>
+            <button type="button" class="danger hidden" id="removePhotoBtn" style="padding:3px 8px;font-size:11px">Remove Photo</button>
+          </div>
         </div>
       </div>
 
       <form id="profileForm">
-        <div style="margin-bottom:10px">
-          <label>Full Name</label>
-          <input name="name" type="text" maxlength="60" placeholder="Enter your full name">
+        <div style="display:grid;grid-template-columns:92px 1fr;gap:10px;margin-bottom:10px">
+          <div>
+            <label>Title</label>
+            <select name="title">
+              <option value="">—</option>
+              <option value="Mr.">Mr.</option>
+              <option value="Ms.">Ms.</option>
+            </select>
+          </div>
+          <div>
+            <label>Full Name</label>
+            <input name="name" type="text" maxlength="60" placeholder="Enter your full name">
+          </div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
           <div>
@@ -149,7 +235,7 @@
           <div>
             <label>Gender</label>
             <select name="gender">
-              <option value="">Select gender</option>
+              <option value="">Select</option>
               <option value="Male">Male</option>
               <option value="Female">Female</option>
               <option value="Other">Other</option>
@@ -244,9 +330,26 @@
           </select>
         </div>
       </div>
-      <div style="margin-bottom:10px">
-        <label>Work description</label>
-        <input name="work" type="text" required placeholder="Work details">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+        <div>
+          <label>Category</label>
+          <select name="category" required>
+            <option>Spends</option>
+            <option>Food</option>
+            <option>Shopping</option>
+            <option>Travel</option>
+            <option>Groceries</option>
+            <option>Bills &amp; Recharge</option>
+            <option>Rent</option>
+            <option>Health</option>
+            <option>Entertainment</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div>
+          <label>Details (optional)</label>
+          <input name="work" type="text" placeholder="e.g. Tea, Auto, Shirt">
+        </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div>
@@ -267,6 +370,153 @@
         <button type="button" class="ghost" id="closeWageEditModal" style="flex:1">Cancel</button>
       </div>
     </form>
+  </div>
+</div>
+
+
+<!-- Savings Unlock Modal (Password / PIN fallback when fingerprint is unavailable) -->
+<div class="modal-backdrop hidden" id="savingsUnlockModal">
+  <div class="modal">
+    <h3 id="savingsUnlockTitle">Verify to Uncheck</h3>
+    <p class="muted" id="savingsUnlockSub" style="margin:0 0 10px;font-size:13px">
+      Enter your account password or Savings PIN to uncheck this savings number.
+    </p>
+    <div id="savingsUnlockError" class="err hidden"></div>
+    <form id="savingsUnlockForm">
+      <div style="margin-bottom:10px">
+        <label id="savingsUnlockLabel">Password / PIN</label>
+        <div class="pw-wrap">
+          <input name="secret" type="password" required autocomplete="current-password" placeholder="Enter password or PIN">
+          <button type="button" class="pw-toggle" data-toggle-pw>Show</button>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="submit" class="primary" style="flex:1">Verify &amp; Unlock</button>
+        <button type="button" class="ghost" id="closeSavingsUnlockModal" style="flex:1">Cancel</button>
+      </div>
+      <div style="text-align:center;margin-top:10px">
+        <button type="button" id="forgotPinBtn" style="background:transparent;border:0;color:var(--blue);font-size:13px;font-weight:700;cursor:pointer;text-decoration:underline;padding:4px 8px">Forgot PIN?</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<!-- Clear Savings Confirmation Modal with Sad Emoji -->
+<div class="modal-backdrop hidden" id="clearSavingsModal">
+  <div class="modal" style="text-align:center">
+    <div class="sad-emoji-pop" aria-hidden="true">😢</div>
+    <h3>Clear All Savings?</h3>
+    <p class="muted" style="margin:6px 0 16px;font-size:14px">
+      Clear all marked savings numbers and restart the 365-Days challenge from the beginning?
+    </p>
+    <div class="actions" style="justify-content:center">
+      <button type="button" class="ghost" id="cancelClearSavingsBtn" style="flex:1">Cancel</button>
+      <button type="button" class="danger" id="confirmClearSavingsBtn" style="flex:1">Yes, Clear All</button>
+    </div>
+  </div>
+</div>
+
+<!-- Universal Share Format Modal (Image, PDF, Word, Excel, Text) -->
+<div class="modal-backdrop hidden" id="shareModal">
+  <div class="modal">
+    <h3 id="shareModalTitle">Share</h3>
+    <p class="muted" id="shareModalSub" style="margin:0 0 12px;font-size:13px">Choose a format to share:</p>
+    <div class="share-format-grid">
+      <button type="button" class="share-fmt-btn" data-share-fmt="image"><span class="sf-ic">🖼️</span><span>Image (PNG)</span></button>
+      <button type="button" class="share-fmt-btn" data-share-fmt="pdf"><span class="sf-ic">📄</span><span>PDF Document</span></button>
+      <button type="button" class="share-fmt-btn" data-share-fmt="word"><span class="sf-ic">📝</span><span>Word (.doc)</span></button>
+      <button type="button" class="share-fmt-btn" data-share-fmt="excel"><span class="sf-ic">📊</span><span>Excel (.xls)</span></button>
+      <button type="button" class="share-fmt-btn" data-share-fmt="text"><span class="sf-ic">💬</span><span>Plain Text</span></button>
+    </div>
+    <div class="actions" style="margin-top:14px">
+      <button type="button" class="ghost" id="closeShareModal" style="width:100%">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Savings Celebration Sticker Overlay -->
+<div id="savingsStickerPop" class="sticker-pop hidden" role="status" aria-live="polite">
+  <div class="sticker-card">
+    <img id="savingsStickerImg" src="https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3YnViMnMyaWE5ZWl0bWg4bzh6Zndrb3NmY3BuN29zbDNlNDdpZTZoNyZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/tgFgt1sGLMh2QdYRIJ/giphy.gif" alt="Celebration sticker">
+    <div id="savingsStickerFallback" class="sticker-fallback hidden">🥳🎉</div>
+    <div id="savingsStickerMsg" class="sticker-msg">Saved!</div>
+  </div>
+</div>
+
+
+<!-- 365-Days Money Achiever Grand Celebration Modal -->
+<div class="modal-backdrop hidden" id="achieverModal">
+  <div class="modal achiever-modal">
+    <div class="achiever-confetti" aria-hidden="true">🎉 ✨ 💸 🏆 💰 🎊</div>
+    <div class="achiever-trophy" aria-hidden="true">🏆💰👑</div>
+    <div class="achiever-pill">365 / 365 DAYS COMPLETED</div>
+    <h3>Money Achiever!</h3>
+    <div class="achiever-amount">₹66,795 SAVED</div>
+    <p class="muted" style="margin:6px 0 16px;font-size:14px">
+      Incredible discipline! You completed the entire 365-Days Piggy Bank Challenge! 🥳💸
+    </p>
+    <div class="actions" style="justify-content:center">
+      <button type="button" class="primary" id="closeAchieverModal" style="width:100%;font-size:15px;padding:12px">Awesome! 🎉</button>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- App Lock Method Choice Modal (Phone Lock vs Custom PIN) -->
+<div class="modal-backdrop hidden" id="appLockSetupModal">
+  <div class="modal">
+    <h3>Set Up App Lock</h3>
+    <p class="muted" style="margin:0 0 12px;font-size:13px">
+      Choose how you want to unlock MYRO:
+    </p>
+    <div id="appLockSetupError" class="err hidden"></div>
+
+    <div id="appLockChoiceView" class="lock-choice-list">
+      <button type="button" class="lock-choice-btn" id="choosePhoneLockBtn">
+        <span class="lc-ic">👆</span>
+        <span class="lc-txt">
+          <strong>Phone Fingerprint / PIN / Password</strong>
+          <small class="muted">Uses your phone's existing screen lock</small>
+        </span>
+      </button>
+      <button type="button" class="lock-choice-btn" id="chooseCustomPinBtn">
+        <span class="lc-ic">🔢</span>
+        <span class="lc-txt">
+          <strong>Create Custom PIN</strong>
+          <small class="muted">Set your own 4–6 digit PIN for MYRO</small>
+        </span>
+      </button>
+      <div class="actions" style="margin-top:8px">
+        <button type="button" class="ghost" id="closeAppLockSetupModal" style="width:100%">Cancel</button>
+      </div>
+    </div>
+
+    <form id="customPinSetupForm" class="hidden">
+      <div style="margin-bottom:10px">
+        <label>Create Custom PIN (4–6 digits)</label>
+        <input name="pin1" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" required placeholder="Enter 4 to 6 digit PIN">
+      </div>
+      <div style="margin-bottom:10px">
+        <label>Confirm Custom PIN</label>
+        <input name="pin2" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" required placeholder="Re-enter PIN">
+      </div>
+      <div class="actions">
+        <button type="submit" class="primary" style="flex:1">Save &amp; Enable</button>
+        <button type="button" class="ghost" id="backToLockChoiceBtn" style="flex:1">Back</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Full-Screen App Lock Overlay -->
+<div class="app-lock-screen hidden" id="appLockScreen" role="dialog" aria-modal="true" aria-label="MYRO Locked">
+  <div class="app-lock-card">
+    <img src="./icon-192.png" class="about-logo" alt="MYRO" style="width:68px;height:68px;margin-bottom:8px">
+    <h2 style="margin:0 0 4px">MYRO is Locked</h2>
+    <p class="muted" style="margin:0 0 18px;font-size:13px">Verify with Fingerprint or PIN to unlock</p>
+    <button type="button" class="primary" id="unlockAppBtn" style="width:100%;padding:12px;font-size:15px">🔓 Unlock MYRO</button>
   </div>
 </div>
 

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MYRO</string>
+    <string name="title_activity_main">MYRO</string>
+    <string name="package_name">com.mydailymanager.app</string>
+    <string name="custom_url_scheme">com.mydailymanager.app</string>
+</resources>
