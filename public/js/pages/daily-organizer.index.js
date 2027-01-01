@@ -1,0 +1,7 @@
+export function renderDailyOrganizer({ data, esc, section }) {
+  const tasks = [...(data.tasks || [])].sort((a,b)=>Number(Boolean(a.done))-Number(Boolean(b.done)) || String(a.date||'9999').localeCompare(String(b.date||'9999')));
+  const done = tasks.filter(t=>t.done).length;
+  const pct = tasks.length ? Math.round(done/tasks.length*100) : 0;
+  const list = tasks.length ? tasks.map(t=>`<div class="item ${t.done?'done':''}"><input style="width:auto" type="checkbox" data-task="${esc(t.id)}" ${t.done?'checked':''}><div class="grow"><b>${esc(t.title || 'Untitled task')}</b><small>${esc(t.date || 'No due date')}${t.time?' · '+esc(t.time):''} · ${esc(t.priority || 'Medium')} priority</small></div><span class="cat-pill">${t.done?'Completed':'Pending'}</span></div>`).join('') : '<p class="muted">No daily tasks yet. Add a task to start organizing your day.</p>';
+  return `<h2>Daily Organizer</h2><div class="myro-insight-card"><div class="myro-insight-title"><span>📋</span><div><h3>Today's task progress</h3><small>${done} of ${tasks.length} tasks completed</small></div><strong style="margin-left:auto">${pct}%</strong></div><div class="myro-category-track"><span style="width:${pct}%"></span></div></div>${section('Your daily checklist',list)}<div class="actions"><button type="button" class="primary" data-go="To-do">Add or manage tasks</button><button type="button" class="ghost" data-go="Home">Back to dashboard</button></div>`;
+}

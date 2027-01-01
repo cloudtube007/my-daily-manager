@@ -17,6 +17,10 @@ Bash
     firebase deploy
 
 
+Install npm
+
+    npm install
+
 Sync Capacitor:
 
     npx cap sync
