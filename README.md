@@ -15,3 +15,12 @@ PWABuilder packages your live hosted site, so push my-daily-manager-v4 live befo
 Bash
 
     firebase deploy
+
+
+Sync Capacitor:
+
+    npx cap sync
+
+Open the Android project directly in Android Studio:
+  
+    npx cap open android

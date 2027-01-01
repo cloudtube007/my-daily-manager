@@ -31,7 +31,7 @@
 </header>
 <main>
   <div class="card">
-    <p>This Privacy Policy explains how <strong>MYRO</strong> (operated by Venkat and Venkatesh, hosted at <a href="https://my-daily-manager-5e1c3.web.app">my-daily-manager-5e1c3.web.app</a>) handles your information on the Web and Android app.</p>
+    <p>This Privacy Policy explains how <strong>MYRO</strong> (operated by Venkat and Venkatesh, hosted at <a href="https://myro-app.web.app">myro-app.web.app</a>) handles your information on the Web and Android app.</p>
 
     <h2>1. Guest Mode (Offline Only)</h2>
     <p>You can use MYRO without creating an account. In Guest Mode, your savings, tasks, notes, daily wages, reminders, and tables are stored locally on your device using browser storage (<code>localStorage</code>) and are not uploaded to our servers.</p>
@@ -61,7 +61,7 @@
 
     <h2>8. Changes &amp; Contact</h2>
     <p>If this policy is updated, the effective date at the top of this page will change. For questions or privacy requests, contact:</p>
-    <p><strong>Venkat and Venkatesh</strong><br>Email: <span id="privacyEmailText">YOUR_EMAIL@gmail.com</span></p>
+    <p><strong>Venkat and Venkatesh</strong><br>Email: <span id="privacyEmailText">v.mobistore@gmail.com</span></p>
     <form id="privacySuggestionForm" style="margin-top:12px">
       <label style="display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:#172033">Suggestion Box</label>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -71,7 +71,7 @@
       <div id="privacySuggestionStatus" style="font-size:13px;margin-top:6px;color:#15803d"></div>
     </form>
     <script>
-      const MYRO_CONTACT_EMAIL = 'YOUR_EMAIL@gmail.com'; // <-- Replace with your Gmail ID
+      const MYRO_CONTACT_EMAIL = 'v.mobistore@gmail.com'; // <-- Replace with your Gmail ID
       document.getElementById('privacyEmailText').textContent = MYRO_CONTACT_EMAIL;
       document.getElementById('privacySuggestionForm').addEventListener('submit', async function(e) {
         e.preventDefault();
@@ -79,7 +79,7 @@
         const st = document.getElementById('privacySuggestionStatus');
         const msg = inp.value.trim();
         if (!msg) return;
-        if (MYRO_CONTACT_EMAIL === 'YOUR_EMAIL@gmail.com') {
+        if (!MYRO_CONTACT_EMAIL || MYRO_CONTACT_EMAIL.includes('YOUR_EMAIL')) {
           st.style.color = '#b45309';
           st.textContent = 'Set your email ID in privacy.html (MYRO_CONTACT_EMAIL) to receive suggestions.';
           return;

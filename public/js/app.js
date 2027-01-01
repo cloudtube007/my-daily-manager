@@ -2678,7 +2678,7 @@ if (localStorage.getItem('myro_app_lock') === 'true') {
 // =========================================================================
 // 12. CUSTOM REPEAT, APP LOCK METHOD SETUP & SUGGESTION BOX EMAIL
 // =========================================================================
-const MYRO_CONTACT_EMAIL = 'YOUR_EMAIL@gmail.com'; // <-- Replace with your Gmail ID to receive suggestions
+const MYRO_CONTACT_EMAIL = 'v.mobistore@gmail.com'; // <-- Replace with your Gmail ID to receive suggestions
 
 
 
@@ -2776,7 +2776,7 @@ document.addEventListener('submit', async (e) => {
   const msg = String(inp?.value || '').trim();
   if (!msg) return;
 
-  if (MYRO_CONTACT_EMAIL === 'YOUR_EMAIL@gmail.com') {
+  if (!MYRO_CONTACT_EMAIL || MYRO_CONTACT_EMAIL.includes('YOUR_EMAIL')) {
     showToast('Set your email ID in app.js (MYRO_CONTACT_EMAIL) first');
     return;
   }
